@@ -1,6 +1,6 @@
 # Knapp daneben: Spielregeln und Entscheidungen
 
-Stand: Version 0.4.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+Stand: Version 0.5.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
 
 ## Gebaut
 
@@ -26,14 +26,20 @@ Stand: Version 0.4.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 - Teile mit weniger als 20° Abstand im Farbton gelten als gleiche Farbe. Lila kennt die App nicht.
 - Mehrere gleiche Teile klingen gleich, von links nach rechts. Beim Verschieben klingt nur das bewegte, der Ring im Bild zeigt es.
 
+### Stimme und Sprachbefehle
+
+- Alle Ansagen sind vorab mit Qwen3-TTS gesprochen und liegen als ganze Sätze in `App/Stimme`. Eine Ansage besteht aus einem oder mehreren davon. Fehlt einer, spricht die Stimme des iPhones die ganze Ansage: Zwei Stimmen in einer Ansage klängen nach zwei Personen. Das betrifft nur eine von Hand eingestellte Genauigkeit.
+- „Gemerkt“ zählt bis fünf Teile die Farben auf, darüber nennt es nur die Zahl. Sekunden sagt die App bis 60 genau, danach „über zwei Minuten“.
+- Rufe: „Merken“, „Neues Muster“, „Noch mal“ und „Hilfe“. „Hilfe“ nennt die Rufe, die gerade gehen.
+- **Die Stimme erklärt die Rufe selbst**, jeden einmal je Spiel und erst, wenn er etwas bewirkt. Sie tut das nur, wenn Sprachbefehle und Ansagen eingeschaltet sind. Im Bild steht neben dem Mikrofon, was man sagen kann.
+
 ## Als Nächstes, in dieser Reihenfolge
 
 1. Tipps und Auftragskarten. Tipps müssen stimmen („Drei liegen in einer Linie“, „Hinten links ist leer“) und kosten einen Punkt. Karten schreiben Spieler 1 etwas vor („Bau ein Dreieck, aber ein Teil gehört nicht dazu“).
-2. Deutsche Stimme mit Qwen TTS, vorab gerendert und mitgeliefert. „Gemerkt“ hat bei 1 bis 5 Teilen in vier Farben 125 Fälle, also ganze Sätze. Zahlen aus „Finger weg!“ (Sekunden, Zentimeter) brauchen eine Lösung.
-3. Stille Post ab 3 Spielern: Jeder baut nach, was der Vorgänger gebaut hat, ohne Töne. Am Ende zeigt die App, wie das Muster gewandert ist.
-4. Allein: Muster kurz auf dem Bildschirm, Aufgabe des Tages, Schatzsuche nach Gehör.
-5. Wetten: Wer sagt die kleinste Abweichung an?
-6. Beleidigter Schiedsrichter („Knapp. Also falsch.“), Störgeräusch einmal je Partie.
+2. Stille Post ab 3 Spielern: Jeder baut nach, was der Vorgänger gebaut hat, ohne Töne. Am Ende zeigt die App, wie das Muster gewandert ist.
+3. Allein: Muster kurz auf dem Bildschirm, Aufgabe des Tages, Schatzsuche nach Gehör.
+4. Wetten: Wer sagt die kleinste Abweichung an?
+5. Beleidigter Schiedsrichter („Knapp. Also falsch.“), Störgeräusch einmal je Partie.
 
 ## Offen
 

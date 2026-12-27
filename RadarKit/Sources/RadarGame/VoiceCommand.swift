@@ -8,6 +8,18 @@ public enum VoiceCommand: String, CaseIterable, Sendable {
     case newPattern
     /// "Noch mal": hear the judgement once more
     case again
+    /// "Hilfe": which commands there are now
+    case help
+
+    /// As it is said and as it stands in the log
+    public var name: String {
+        switch self {
+        case .remember: "Merken"
+        case .newPattern: "Neues Muster"
+        case .again: "Noch mal"
+        case .help: "Hilfe"
+        }
+    }
 
     /// So sure the recogniser has to be of every word. A wrong `newPattern` destroys a round, the others do little harm.
     public var leastConfidence: Double { self == .newPattern ? 0.8 : 0.5 }
@@ -23,6 +35,7 @@ public enum VoiceCommand: String, CaseIterable, Sendable {
         case .newPattern: ["neuesmuster", "neuesmusterlegen"]
         case .again: ["nochmal", "nocheinmal", "nochmalhören", "nocheinmalhören", "nochmalabspielen", "nocheinmalabspielen", "nochmalpiepen", "nocheinmalpiepen",
                       "nochmalprüfen", "nocheinmalprüfen", "wiederholen", "wiederholung"]
+        case .help: ["hilfe", "waskannichsagen", "wasdarfichsagen", "waskannmansagen", "wasdarfmansagen"]
         }
     }
 

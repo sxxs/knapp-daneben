@@ -103,4 +103,13 @@ Bilder und Tiefe liegen nur dabei, wenn sie in den Einstellungen der App erlaubt
 
 Neue Felder dürfen dazukommen: Fehlende Einstellungen gelten beim Lesen als Standard, unbekannte werden übergangen. Ändert sich die Bedeutung eines Feldes, `Moment.currentFormat` in `RadarKit/Sources/RadarLog/Moment.swift` erhöhen. Das Paket prüfen: `swift test --package-path werkzeug/nachspiel --scratch-path $OUT/nachspiel`.
 
+## Stimme
+
+```sh
+<Studio>/venvs/mlx/bin/python werkzeug/stimme/sprechen.py <Studio>              # fehlende Aufnahmen
+<Studio>/venvs/mlx/bin/python werkzeug/stimme/sprechen.py <Studio> --neu pause  # eine noch einmal
+```
+
+`<Studio>` ist der Ordner `stimmen-studio` im Repo `flipschach` mit Modellen, Python und Stimmproben. Das Skript liest dort nur. Es holt die Sätze aus `Phrases.all`, lässt Qwen3-TTS sprechen und Whisper zurückhören, versucht es bei Abweichungen erneut und nennt am Ende, was man nachhören sollte. Aufnahmen, die niemand mehr braucht, löscht es. Die Stimme heißt dort `finte` und ist erfunden. Für eine andere alle Aufnahmen löschen und `--stimme` angeben.
+
 `icon.swift` zeichnet das App-Icon.

@@ -181,7 +181,7 @@ final class ModeTests: GameTable {
         out = run(2.5)
         XCTAssertEqual(spoken(out).count, 1)
         XCTAssertTrue(spoken(out)[0].hasPrefix("Gefunden nach "))
-        XCTAssertTrue(spoken(out)[0].hasSuffix("ein Fehlgriff. Ein Punkt für Spieler 1."), spoken(out)[0])
+        XCTAssertTrue(spoken(out)[0].hasSuffix("Ein Fehlgriff. Ein Punkt für Spieler 1."), spoken(out)[0])
         XCTAssertEqual(game.match.points, [1, 0, 0])
         XCTAssertEqual(game.phase, .pattern)
         XCTAssertTrue(game.task.contains("nur Spieler 2 nicht"))

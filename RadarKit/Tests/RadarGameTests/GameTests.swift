@@ -76,7 +76,12 @@ class GameTable: XCTestCase {
     }
 
     func scores(_ e: [Effect]) -> [Score] { e.compactMap { if case .play(let s) = $0 { s } else { nil } } }
-    func spoken(_ e: [Effect]) -> [String] { e.compactMap { if case .speak(let s) = $0 { s } else { nil } } }
+    /// Every sentence that any test makes the app say has to be among the recorded ones
+    func spoken(_ e: [Effect], file: StaticString = #filePath, line: UInt = #line) -> [String] {
+        let texts = e.compactMap { if case .speak(let s) = $0 { s } else { nil } }
+        for s in texts.flatMap(Phrases.sentences) { XCTAssertTrue(Phrases.all.contains(s), "no recording of: \(s)", file: file, line: line) }
+        return texts
+    }
     func logs(_ e: [Effect]) -> [String] { e.compactMap { if case .log(let s) = $0 { s } else { nil } } }
     func holds(_ e: [Effect]) -> [Bool] { e.compactMap { if case .holdLook(let h) = $0 { h } else { nil } } }
 

@@ -215,7 +215,13 @@ struct HeaderView: View {
                     }
                     if model.isDemo { Text("Demo").font(.subheadline).foregroundStyle(Theme.paper.opacity(0.65)) }
                     if listener?.isListening == true {
-                        Label("Ich höre zu", systemImage: "mic.fill").font(.subheadline).foregroundStyle(Theme.glow)
+                        let calls = model.commands.map { "„\($0.name)“" }
+                        ViewThatFits(in: .horizontal) {
+                            Label("Sag \(calls.joined(separator: " oder "))", systemImage: "mic.fill")
+                            Label("Sag \(calls.first ?? "„Hilfe“")", systemImage: "mic.fill")
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.glow)
                     } else if model.preferences.listens, listener?.problem != nil { // the reason is in the settings
                         Label("Ich höre nicht zu", systemImage: "mic.slash").font(.subheadline).foregroundStyle(Theme.amber)
                     }
@@ -272,35 +278,56 @@ struct HeaderView: View {
     }
 }
 
-/// Opens at a clean tap only: a sleeve that wipes over it or an elbow that rests on it does nothing
+/// An ordinary button: a gesture of its own lost the taps on the phone. An elbow that rests on it does nothing, and a
+/// sleeve that wipes over it leaves it again, which ends a press.
 private struct MenuButton: View {
     let model: AppModel
     /// With the word, not only the sign
     let named: Bool
-    @GestureState private var touched = false
-    @State private var since = Date.distantPast
+    @State private var press = Press()
 
     var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "line.3.horizontal")
-            if named { Text("Menü") }
+        Button { if !press.rested { model.openMenu() } } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "line.3.horizontal")
+                if named { Text("Menü") }
+            }
         }
-            .font(.subheadline.weight(.medium))
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 14)
-            .frame(minWidth: 56, minHeight: 56)
-            .background { RoundedRectangle(cornerRadius: 5).strokeBorder(Theme.paper.opacity(0.28)) }
-            .opacity(touched ? 0.6 : 1)
-            .contentShape(Rectangle())
-            .onChange(of: touched) { if touched { since = Date() } }
-            .gesture(DragGesture(minimumDistance: 0).updating($touched) { _, touched, _ in touched = true }.onEnded { drag in
-                if Date().timeIntervalSince(since) < 0.8, hypot(drag.translation.width, drag.translation.height) < 16 { model.openMenu() }
-            })
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Menü")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { model.openMenu() }
+        .buttonStyle(Style(press: press))
+        .accessibilityLabel("Menü")
+    }
+
+    @MainActor private final class Press {
+        private var since: Date?
+
+        /// In doubt it was a tap: a busy phone may report the finger only when it has gone
+        var rested: Bool { since.map { Date().timeIntervalSince($0) > 1.5 } ?? false }
+
+        func change(_ down: Bool) {
+            if down { return since = Date() }
+            let old = since
+            Task {
+                try? await Task.sleep(for: .milliseconds(100)) // the action may come after the release
+                if since == old { since = nil }
+            }
+        }
+    }
+
+    private struct Style: ButtonStyle {
+        let press: Press
+
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 14)
+                .frame(minWidth: 56, minHeight: 56)
+                .background { RoundedRectangle(cornerRadius: 5).strokeBorder(Theme.paper.opacity(0.28)) }
+                .opacity(configuration.isPressed ? 0.6 : 1)
+                .contentShape(Rectangle())
+                .onChange(of: configuration.isPressed) { _, down in press.change(down) }
+        }
     }
 }
 

@@ -213,6 +213,11 @@ struct Director {
     private func openMenu() async {
         #if DEBUG
         guard let folder = Launch.snapshots else { return }
+        #if targetEnvironment(macCatalyst)
+        let tapped = await Finger.tapMenu()
+        await Self.moment(0.4)
+        expect("der Menüknopf öffnet das Menü", tapped && model.paused)
+        #endif
         model.openMenu()
         await Self.moment(0.6)
         await Snapshots.take("30-pause", folder)

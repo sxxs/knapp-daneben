@@ -56,6 +56,8 @@ final class AppModel {
     private(set) var canGiveUp = false
     private(set) var match = Match(players: 1)
     private(set) var mode = Mode.rebuild
+    /// What somebody can say now, the most important command first
+    private(set) var commands: [VoiceCommand] = []
     /// Something seems to lie on the table that the app is about to learn, and nobody but the player knows better
     private(set) var asksIfEmpty = false
     private(set) var wantsStore = false
@@ -124,6 +126,9 @@ final class AppModel {
     /// The settings when the menu was opened
     @ObservationIgnored private var heldSettings = Settings()
     @ObservationIgnored private var speech: Task<Void, Never>?
+    /// Until then a text waits for the end of the tones
+    @ObservationIgnored private var speechAt = 0.0
+    @ObservationIgnored private var coach = Coach()
     @ObservationIgnored private var sample: Task<Void, Never>?
     /// The game would like exposure and white balance to be held
     @ObservationIgnored private var wantsHold = false
@@ -347,6 +352,7 @@ final class AppModel {
         screen = .play
         Recorder.shared.begin(facts: preferences.facts + [Self.display] + source.facts, demo: isDemo)
         toldFacts = false
+        coach = Coach()
         lastField = nil
         worldLost = false
         source.start()
@@ -381,6 +387,7 @@ final class AppModel {
         endSample()
         speech?.cancel()
         listener.awaited = []
+        commands = []
         sound.stop()
         listener.stop()
         speaker.stop()
@@ -428,6 +435,7 @@ final class AppModel {
         case .remember: if canTap { tap() }
         case .again: if phase == .rebuild { tap() }
         case .newPattern: if canStartPattern { newPattern() }
+        case .help: if !commands.isEmpty { say(Coach.help(commands)) }
         }
     }
 
@@ -575,13 +583,17 @@ final class AppModel {
             marks = nil // from here on they would give the pattern away
         }
 
-        var sounding: Score?
+        // Appended to what is said anyway, or said when nothing else sounds: a second text would cut the first one off
+        let advice = preferences.speaks && !isDemo && listener.isUsable ? coach.advice(new.phase, proving: new.proving, heard: new.verdict != nil) : nil
+        var sounding: Score?, spoken = false
         for effect in effects {
             switch effect {
             case .play(let score):
                 sounding = score
                 play(score, new.verdict, clock)
-            case .speak(let text): say(text, after: sounding)
+            case .speak(let text):
+                spoken = true
+                say([text, advice].compactMap { $0 }.joined(separator: " "), after: sounding)
             case .log: break // the recorder has it from the worker
             case .holdLook(let hold):
                 wantsHold = hold
@@ -591,12 +603,12 @@ final class AppModel {
         // after the effects: a round that is won changes the title
         set(\.title, new.title)
         set(\.hint, new.hint)
-        listener.awaited = switch phase {
-        case .pattern: canTap ? [.remember] : []
-        case .clearing: canTap ? [.remember, .newPattern] : [.newPattern]
-        case .rebuild: new.verdict == nil ? [.newPattern] : [.again, .newPattern]
-        default: []
+        if let advice, spoken || sounding != nil || (!speaker.isBusy && playing == nil && clock > speechAt) {
+            if !spoken { say(advice, after: sounding) }
+            coach.tell(advice)
         }
+        set(\.commands, Coach.commands(phase, canTap: canTap, heard: new.verdict != nil))
+        listener.awaited = Set(commands + (commands.isEmpty || !preferences.speaks ? [] : [.help]))
     }
 
     private func set<T: Equatable>(_ path: ReferenceWritableKeyPath<AppModel, T>, _ value: T) {
@@ -650,6 +662,7 @@ final class AppModel {
         guard let score else { return speaker.say(text) }
         if playing?.score == score { playing?.words = text }
         speech?.cancel()
+        speechAt = CACurrentMediaTime() + score.total + 0.2
         speech = Task { [weak self] in
             try? await Task.sleep(for: .seconds(score.total))
             guard let self, !Task.isCancelled else { return }

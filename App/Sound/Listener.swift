@@ -6,7 +6,7 @@ import RadarLog
 import Speech
 import UIKit
 
-/// Waits for "Merken", "Neues Muster" and "Noch mal". Everything is recognised on the iPhone, nothing is kept, and the
+/// Waits for "Merken", "Neues Muster", "Noch mal" and "Hilfe". Everything is recognised on the iPhone, nothing is kept, and the
 /// log gets the command and never another word: people talk at the table.
 ///
 /// SFSpeechRecognizer and not SpeechAnalyzer: it runs from iOS 17 on, takes the German that is there for dictation and
@@ -17,6 +17,9 @@ final class Listener {
     private(set) var isListening = false
     /// Why it does not work although it should
     private(set) var problem: String?
+
+    /// Commands are of use in this game, even if the microphone rests just now
+    var isUsable: Bool { started && problem == nil }
 
     /// Only what makes sense now. Without any the microphone is closed.
     @ObservationIgnored var awaited: Set<VoiceCommand> = [] { didSet { if awaited != oldValue { settle() } } }
@@ -211,7 +214,7 @@ final class Listener {
         request.shouldReportPartialResults = true
         request.addsPunctuation = false
         // Single words: the whole phrase as a hint turned "kein neues Muster" into "neues Muster"
-        request.contextualStrings = ["Merken", "Muster"]
+        request.contextualStrings = ["Merken", "Muster", "Hilfe"]
         let new = Turn(request)
         turn = new
         if !isListening { isListening = true }
@@ -313,17 +316,6 @@ final class Listener {
         if let turn { drop(turn) }
         if let asked { drop(asked) }
         if isListening { isListening = false } // even the same value would draw the screen anew
-    }
-}
-
-extension VoiceCommand {
-    /// As it is said and as it stands in the log
-    var name: String {
-        switch self {
-        case .remember: "Merken"
-        case .newPattern: "Neues Muster"
-        case .again: "Noch mal"
-        }
     }
 }
 

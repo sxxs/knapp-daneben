@@ -440,7 +440,7 @@ public struct Game: Sendable {
                 go(steals ? .theft : .clearing, now, crooked ? "\(text) Achtung: \(slipped) Dann leg das Muster noch einmal." : text)
                 changed = false // the pattern may lie there as long as the players like
                 let shut = steals ? " Augen zu! \(Match.name(match.turn)) verschiebt ein Teil." : ""
-                return [.speak(text + shut), .log("Runde \(round): \(text) \(describe(pieces)). \(driftText(storedDrift))")]
+                return [.speak(Phrases.remembered(pieces) + shut), .log("Runde \(round): \(text) \(describe(pieces)). \(driftText(storedDrift))")]
             }
 
         case .clearing:
@@ -472,7 +472,7 @@ public struct Game: Sendable {
                 guard let moved = changes(from: laid, to: pieces, rest: rest) else { return refuse("Austauschen gilt nicht. Das sind andere Farben.", now) }
                 guard let one = moved.first else { return doubt("Alles liegt noch wie vorher.", still, now) }
                 if moved.count > 1 { return refuse("Ich sehe \(numberWord(moved.count)) verschobene Teile. Nur eins ist erlaubt.", now) }
-                if one.distance < leastTheft { return refuse("Zu wenig. Mindestens \(decimal(leastTheft)) Zentimeter.", now) }
+                if one.distance < leastTheft { return refuse("Zu wenig. \(Phrases.least(leastTheft))", now) }
                 stolen = pieces
                 grips = 0
                 searching = 0
@@ -536,7 +536,7 @@ public struct Game: Sendable {
         if steals {
             let time = Int(searching.rounded()), prize = min(2, grips)
             if grips == 0 { crowd = min(Self.crowds.upperBound, max(crowd, found.count + 1)) }
-            let effects = over(prize, to: match.turn, "Gefunden nach \(time == 1 ? "einer Sekunde" : "\(time) Sekunden"), \(grips == 0 ? "ohne Fehlgriff" : grips == 1 ? "ein Fehlgriff" : "\(numberWord(grips)) Fehlgriffe").", now)
+            let effects = over(prize, to: match.turn, "\(Phrases.found(after: time)) \(Phrases.grips(grips))", now)
             verdict = result
             return [sound] + effects + [record]
         }

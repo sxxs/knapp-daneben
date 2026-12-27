@@ -26,7 +26,7 @@ Derselbe Ablauf wie im Web-Durchstich: Feld abstecken, Feld leer, vier Farben le
 - Die App findet die Ecken selbst, sonst antippen und mit Lupe zurechtziehen. „Andere Kante“ legt fest, wo vorn ist
 - Hilfe nach dem Piepen: wärmer oder kälter als bei der Prüfung davor, auf Wunsch mit Richtung. Links, rechts und „zur vorderen Kante“ gelten vom Feld aus, denn das iPhone kann an jeder Seite stehen
 - „Noch mal“ spielt das letzte Urteil ohne neue Prüfung
-- Anzahl der Teile fest oder steigend, Knöpfe oben oder unten, Sprachbefehle (nur ohne Netz erkannt, sonst aus)
+- Anzahl der Teile fest oder steigend, Knöpfe oben oder unten, Sprachbefehle (nur ohne Netz erkannt, sonst aus). Die Stimme sagt im Spiel, welche gerade gehen
 - Zeichnung auf dem Feld: Radarstrahl, Ringe um erkannte Teile, Ringe im Takt der Töne, Feier nach „Alles richtig!“
 - Startmenü mit Bildgeschichte „So geht’s“, die vor dem ersten Spiel von selbst kommt
 - Menü im Spiel: Weiter, neues Muster, Feld neu ausrichten, Farben neu lernen, Einstellungen, Diagnose, Problem melden, Ende
@@ -59,11 +59,11 @@ Nicht dabei: Einspruch, Schwierigkeitsstufen, weitere Spielmodi, gedruckte Marke
 - `RadarKit/`: Swift-Paket ohne Apple-Frameworks
   - `RadarTypes`: gemeinsame Typen, Koordinaten, Einstellungen, Protokoll `Eyes`
   - `RadarVision`: Tischfläche (`PlaneKeeper`), Feld aus Hütchen oder Papier, stilles Nachführen (`FieldFollower`), Aussehen des leeren Tischs (`TableLook`), Projektion, Erkennung, Ruhe, LiDAR-Hand
-  - `RadarGame`: Zustandsautomat, Zuordnung, Urteil mit Hilfe, Tonfolge, Klangsynthese, Bedeutung der Sprachbefehle
+  - `RadarGame`: Zustandsautomat, Zuordnung, Urteil mit Hilfe, Tonfolge, Klangsynthese, Bedeutung der Sprachbefehle, alle Sätze der Stimme (`Phrases`) und wann sie die Befehle erklärt (`Coach`)
   - `RadarLog`: Zeilen und Dateien eines Protokolls, `replay()` rechnet ein aufgezeichnetes Bild noch einmal
   - `RadarScene`: Raytracer für Tests und Demo. Er hat eigene Kameramathematik und importiert `RadarVision` nie, sonst macht er deren Fehler mit
   - `Tests/RadarFlowTests`: ganze Runden vom Raytracer bis zum Urteil
-- `App/`: dünne Schicht aus SwiftUI, ARKit, Vision und AVFoundation. Was sich ohne Gerät prüfen lässt, gehört nach `RadarKit`.
+- `App/`: dünne Schicht aus SwiftUI, ARKit, Vision und AVFoundation. Was sich ohne Gerät prüfen lässt, gehört nach `RadarKit`. `App/Stimme` enthält die Aufnahmen, eine je Satz. Ein neuer oder geänderter Satz gehört in `Phrases.all` und braucht eine Aufnahme, sonst schlägt ein Test fehl.
   - `Camera`: ARKit-Sitzung, Kopien von Bild und Tiefe, Tischfläche zu jedem Bild, Ecken des Papiers, Belichtung festhalten
   - `Model`: `RadarWorker` rechnet auf eigener Warteschlange, `AppModel` gibt das Ergebnis an die Ansichten. `CornerDesk` ist der Schritt mit den Ecken, `Preferences` hält, was der Spieler eingestellt hat
   - `Log`: `Witness` beobachtet das Spiel, `Recorder` schreibt auf eigenen Warteschlangen

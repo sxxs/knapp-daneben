@@ -9,7 +9,6 @@ struct SettingsView: View {
     /// Why the commands by voice cannot be switched on
     @State private var refusal: Listener.Refusal?
     @State private var asking = false
-    @State private var voice: (name: String, simple: Bool)?
     @Environment(\.openURL) private var openURL
     @Environment(Listener.self) private var listener: Listener?
 
@@ -68,7 +67,7 @@ struct SettingsView: View {
                     .accessibilityValue("\(Int((preferences.volume * 100).rounded())) Prozent")
                     SampleButton(model: model)
                 }
-                SwitchRow(title: "Ansagen", line: "„Gemerkt: zwei rote“ und „Grün fehlt“." + voiceLine, isOn: $preferences.speaks)
+                SwitchRow(title: "Ansagen", line: "„Gemerkt: zwei rote“ und „Grün fehlt“. Die Stimme ist künstlich und in der App enthalten.", isOn: $preferences.speaks)
                 SwitchRow(title: "Suchstrahl", line: "Kreist über dem Feld, während die App misst.", isOn: $preferences.showsSweep)
                 Hairline()
                 SwitchRow(title: "Belichtung festhalten", line: "Sobald das leere Feld gelernt ist, ändert die Kamera Helligkeit und Farbton nicht mehr.", isOn: $preferences.holdsLook)
@@ -92,7 +91,6 @@ struct SettingsView: View {
         }
         .task {
             if preferences.listens { refusal = Listener.refusal } // it may have been taken back in iOS
-            voice = await Speaker.present()
         }
         .task { used = await Recorder.shared.sessions().map(\.bytes).reduce(0, +) }
     }
@@ -105,14 +103,9 @@ struct SettingsView: View {
         }
     }
 
-    private var voiceLine: String {
-        guard let voice else { return "" }
-        return " Stimme: \(voice.name)." + (voice.simple ? " Bessere gibt es in den iOS-Einstellungen unter Bedienungshilfen zum Laden. Die App nimmt sie von selbst." : "")
-    }
-
     @ViewBuilder private var commands: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SwitchRow(title: "Sprachbefehle", line: "Die App hört auf drei Rufe. Erkannt werden sie nur auf dem iPhone, der Ton wird nicht gespeichert.", isOn: Binding {
+            SwitchRow(title: "Sprachbefehle", line: "Die App hört auf vier Rufe und sagt dir im Spiel, wann welcher geht. Erkannt werden sie nur auf dem iPhone, der Ton wird nicht gespeichert.", isOn: Binding {
                 preferences.listens
             } set: { on in
                 refusal = nil
@@ -131,6 +124,7 @@ struct SettingsView: View {
                 call("Merken", "wenn das Muster liegt, statt zu tippen. Auch: „Merk dir das“")
                 call("Noch mal", "spielt das letzte Urteil noch einmal")
                 call("Neues Muster", "gibt die Runde auf. Sag es deutlich, mit einer kurzen Pause davor und danach")
+                call("Hilfe", "sagt dir, welche Rufe gerade gehen")
                 Text("Während die App piept oder spricht, hört sie nicht zu.").foregroundStyle(Theme.paper.opacity(0.68))
             }
             .font(.subheadline)
