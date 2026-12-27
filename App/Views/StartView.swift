@@ -1,3 +1,4 @@
+import RadarGame
 import SwiftUI
 
 /// The menu: play, and everything around it
@@ -29,14 +30,12 @@ struct StartView: View {
     private func page(low: Bool, height: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: low ? 10 : 14) {
-                Text("Würfelradar")
+                Text("Knapp daneben")
                     .font(Theme.title(low ? large * 0.8 : large))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
-                Text("Leg ein Muster, jemand baut es nach. Schnelles Piepen heißt: nah dran.")
-                    .font(low ? .body : .title3)
-                    .fixedSize(horizontal: false, vertical: true)
+                ModeChoice(preferences: model.preferences)
                 Button { model.start() } label: { Text("Spielen").frame(maxWidth: .infinity) }
                     .buttonStyle(RoomButton(main: true))
                     .disabled(!playable)
@@ -61,5 +60,23 @@ struct StartView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .plainEdges()
+    }
+}
+
+/// What is played and by how many
+struct ModeChoice: View {
+    @Bindable var preferences: Preferences
+    var line = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Choice(label: "Spielart", options: Mode.allCases.map { .init(value: $0, name: $0.name) }, selection: preferences.mode) { preferences.mode = $0 }
+            Text(preferences.mode.line + (line.isEmpty ? "" : " " + line))
+                .font(.subheadline)
+                .foregroundStyle(Theme.paper.opacity(0.78))
+                .fixedSize(horizontal: false, vertical: true)
+            Choice(label: "Spieler", options: ((preferences.mode == .thief ? 2 : 1)...4).map { .init(value: $0, name: $0 == 1 ? "allein" : "\($0)") },
+                   selection: preferences.mode == .thief ? max(2, preferences.players) : preferences.players) { preferences.players = $0 }
+        }
     }
 }

@@ -21,6 +21,8 @@ struct SettingsView: View {
     var body: some View {
         PageFrame(title: "Einstellungen", back: model.back) {
             VStack(alignment: .leading, spacing: 22) {
+                ModeChoice(preferences: preferences, line: "Ein Wechsel mitten im Spiel beginnt neu zu zählen.")
+                Hairline()
                 VStack(alignment: .leading, spacing: 10) {
                     SettingText(title: "Genauigkeit", line: "So nah muss ein Teil an seinem Platz liegen."
                         + (preferences.accuracy == nil ? " Eigener Wert: \(german(preferences.settings.tolerance)) cm." : ""))
@@ -35,7 +37,7 @@ struct SettingsView: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     SettingText(title: "Anzahl Teile", line: preferences.pieces == .growing ? "Es beginnt mit zwei. Nach jeder gelösten Runde schlägt die App eins mehr vor, bis vier."
-                        : "So viele schlägt die App für jedes Muster vor.")
+                        : "So viele schlägt die App für jedes Muster vor, bei „Finger weg!“ mindestens drei.")
                     Choice(label: "Anzahl Teile", options: PieceCount.allCases.map { .init(value: $0, name: $0.fixed.map(String.init) ?? "steigern") },
                            selection: preferences.pieces) { preferences.pieces = $0 }
                 }
@@ -83,7 +85,7 @@ struct SettingsView: View {
                         } message: { Text("Protokolle und gelernte Farben bleiben.") }
                     Hairline()
                 }
-                Text("Würfelradar \(AppModel.version). Die App hat keinen Zugang zum Netz und sammelt nichts. Bilder und Protokolle bleiben auf dem iPhone, bis du sie teilst.")
+                Text("Knapp daneben \(AppModel.version). Die App hat keinen Zugang zum Netz und sammelt nichts. Bilder und Protokolle bleiben auf dem iPhone, bis du sie teilst.")
                     .font(.footnote)
                     .foregroundStyle(Theme.paper.opacity(0.65))
             }

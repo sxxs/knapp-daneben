@@ -208,6 +208,11 @@ struct HeaderView: View {
             if !compact {
                 HStack(spacing: 10) {
                     Dots(count: 4, current: step).accessibilityLabel("Schritt \(step + 1) von 4: \(["Feld", "Farben", "Muster", "Nachbauen"][step])")
+                    if model.match.players > 1 {
+                        Text(model.match.points.map(String.init).joined(separator: " : "))
+                            .font(.headline.monospacedDigit())
+                            .accessibilityLabel("Punkte: " + model.match.points.enumerated().map { "\(Match.name($0)) \($1)" }.joined(separator: ", "))
+                    }
                     if model.isDemo { Text("Demo").font(.subheadline).foregroundStyle(Theme.paper.opacity(0.65)) }
                     if listener?.isListening == true {
                         Label("Ich höre zu", systemImage: "mic.fill").font(.subheadline).foregroundStyle(Theme.glow)
@@ -261,7 +266,7 @@ struct HeaderView: View {
         switch model.phase {
         case .corners, .empty: 0
         case .colors: 1
-        case .pattern, .clearing: 2
+        case .pattern, .clearing, .theft: 2
         case .rebuild: 3
         }
     }
@@ -331,11 +336,13 @@ struct ControlsView: View {
                         Button("Merken") { model.tap() }.buttonStyle(RoomButton(main: true, large: true)).disabled(!model.canTap)
                         if model.asksForSheet { Button("Neu ausrichten") { model.searchSheet() } }
                     }
+                    if model.phase == .colors { Button("Das sind alle") { model.tap() }.buttonStyle(RoomButton(main: true, large: true)).disabled(!model.canTap) }
                     if model.phase == .rebuild, model.now.verdict != nil {
                         Button("Noch mal") { model.tap() }.disabled(!model.canRepeat || model.playing != nil).accessibilityHint("Spielt das letzte Urteil noch einmal")
                     }
                     // While the table is cleared a careless push would cost the round that has just begun. The menu has it, too.
-                    if model.phase != .clearing, model.canStartPattern { Button("Neues Muster") { model.newPattern() } }
+                    if model.canGiveUp { Button("Aufgeben") { model.giveUp() } }
+                    else if model.phase != .clearing, model.canStartPattern { Button("Neues Muster") { model.newPattern() } }
                 }
             }
         }

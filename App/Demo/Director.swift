@@ -74,6 +74,8 @@ struct Director {
                 await picture("08-abraeumen")
                 await stage.pass([])
                 await leave(.clearing, 8)
+            case .theft: // the demo plays by itself, without a thief
+                await leave(.theft, 8)
             case .rebuild:
                 await rest(0.8)
                 await picture("09-nachbauen")
@@ -247,7 +249,7 @@ struct Director {
         await picture("04b-teil-fehlt")
         await rest(9)
         let texts = await course().map(\.text)
-        expect("der Grund steht im Protokoll", texts.contains("Ich sehe drei von vier Teilen."))
+        expect("der Grund steht im Protokoll", texts.contains("Ich sehe drei Teile in drei Farben."))
         expect("ein Bild vom Festhängen", texts.contains { $0.hasPrefix("Moment") && $0.hasSuffix("Farben nicht gelernt") })
         #endif
     }

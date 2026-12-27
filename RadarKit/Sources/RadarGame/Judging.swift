@@ -176,19 +176,28 @@ public struct Verdict: Equatable, Sendable {
     /// Returns the same for the next time: many small pushes add up until they are heard.
     mutating func compare(with heard: [Item]) -> [Item] {
         var next = items
-        for color in Set(items.map(\.color)) {
-            let new = items.indices.filter { items[$0].color == color }, old = heard.filter { $0.color == color }
-            let pairs = assign(old.map { Vec2($0.x, $0.y) }, new.map { Vec2(items[$0].x, items[$0].y) })
-            for pair in pairs {
-                let i = new[pair.have], a = old[pair.want], b = items[i]
-                // Among pieces of one colour a move can give the wanted place of one that rests to another
-                let shift = a.distance.flatMap { a in b.distance.map { $0 - a } }
-                items[i].moved = hypot(a.x - b.x, a.y - b.y) > Self.move || abs(shift ?? 0) > Self.move || a.hit != b.hit || a.extra != b.extra
-                items[i].trend = shift.map { abs($0) < Self.even ? .same : $0 < 0 ? .warmer : .colder }
-                next[i] = items[i].moved ? items[i] : a
-            }
+        for (i, a) in pairs(with: heard) {
+            let b = items[i]
+            // Among pieces of one colour a move can give the wanted place of one that rests to another
+            let shift = a.distance.flatMap { a in b.distance.map { $0 - a } }
+            items[i].moved = hypot(a.x - b.x, a.y - b.y) > Self.move || abs(shift ?? 0) > Self.move || a.hit != b.hit || a.extra != b.extra
+            items[i].trend = shift.map { abs($0) < Self.even ? .same : $0 < 0 ? .warmer : .colder }
+            next[i] = items[i].moved ? items[i] : a
         }
         return next
+    }
+
+    /// Which piece of this judgement was which one before
+    private func pairs(with heard: [Item]) -> [(item: Int, before: Item)] {
+        Set(items.map(\.color)).flatMap { color -> [(item: Int, before: Item)] in
+            let new = items.indices.filter { items[$0].color == color }, old = heard.filter { $0.color == color }
+            return assign(old.map { Vec2($0.x, $0.y) }, new.map { Vec2(items[$0].x, items[$0].y) }).map { (new[$0.have], old[$0.want]) }
+        }
+    }
+
+    /// How many pieces somebody has pushed although they lay in their places
+    func grips(since heard: [Item]) -> Int {
+        pairs(with: heard).filter { i, a in a.hit && hypot(a.x - items[i].x, a.y - items[i].y) > Self.move }.count
     }
 
     /// cm: more than the measurement wavers, less than anybody moves a piece on purpose

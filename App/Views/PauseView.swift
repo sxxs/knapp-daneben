@@ -44,6 +44,9 @@ struct PauseView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Pause").font(Theme.title(large)).accessibilityAddTraits(.isHeader)
             Text(place).foregroundStyle(Theme.paper.opacity(0.68))
+            if model.match.players > 1 {
+                Text(model.match.points.enumerated().map { "\(Match.name($0)): \($1)" }.joined(separator: "   ")).font(.headline).padding(.top, 6)
+            }
         }
         Button { model.closeMenu() } label: { Text("Weiter").frame(maxWidth: .infinity) }
             .buttonStyle(RoomButton(main: true))
@@ -55,7 +58,8 @@ struct PauseView: View {
         case .colors: "Beim Lernen der Farben"
         case .pattern: "Vor der nächsten Runde"
         case .clearing: "Runde \(model.now.round), beim Abräumen"
-        case .rebuild: "Runde \(model.now.round), beim Nachbauen"
+        case .theft: "Runde \(model.now.round), Augen zu"
+        case .rebuild: "Runde \(model.now.round), \(model.mode == .thief ? "beim Suchen" : "beim Nachbauen")"
         }
     }
 

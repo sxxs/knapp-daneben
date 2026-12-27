@@ -1,18 +1,18 @@
-# Übergabe: Würfelradar als iPhone-App
+# Übergabe: Knapp daneben
 
-Reihenfolge zum Lesen: `CLAUDE.md` im Wurzelordner, `../PLAN.md` (Spiel, Töne, Entscheidungen), `PLAN.md` (dieser Versuch), dann diese Datei.
+Reihenfolge zum Lesen: `CLAUDE.md`, `SPIEL.md` (Regeln, nächste Schritte), `PLAN.md` (Aufbau der App), dann diese Datei. `WEBPLAN.md` enthält Tonsprache und Gründe aus der Web-Fassung.
 
 ## Vorgaben des Auftraggebers
 
 - Geräte: iPhone 17 Pro und 14 Pro. Beide haben LiDAR.
-- Für die App nur in `wuerfelradar/ios/` arbeiten, `../index.html` nicht anfassen.
-- Jeder Merge nach `main` ist eine Veröffentlichung. Die Freigabe galt nur für den Web-Durchstich.
-- Das Repo ist öffentlich: keine Team-ID, keine Namen, keine Fotos mit Metadaten einchecken.
+- Die App ist aus `sxxs/misc-public`, Ordner `wuerfelradar/ios`, mit ihrer Historie hierher umgezogen. Dort wird sie nicht weitergeführt.
+- Gearbeitet wird direkt auf `main`.
+- Das Repo ist privat, bleibt aber so, dass man es öffnen könnte: keine Team-ID, keine Namen, keine Fotos mit Metadaten einchecken.
 - Kommentare und Commits englisch, Texte in der App deutsch.
 
 ## Bauen und prüfen
 
-Gebaut mit Xcode 27.3 und iOS SDK 27.3. In `wuerfelradar/ios`, mit einem Ordner außerhalb des Repos als `$OUT`:
+Gebaut mit Xcode 27.3 und iOS SDK 27.3. Im Wurzelordner, mit einem Ordner außerhalb des Repos als `$OUT`:
 
 ```sh
 swift test --package-path RadarKit --scratch-path $OUT/swift
@@ -35,7 +35,7 @@ Die Demo endet mit Code 0 nur, wenn die Runde gewonnen ist und alle Proben unter
 
 ## Signieren und starten
 
-1. `Config/Local.xcconfig.example` nach `Config/Local.xcconfig` kopieren und die eigene Team-ID eintragen. Git ignoriert die Kopie. Das Team nicht in Xcode unter „Signing & Capabilities“ wählen: Dann schreibt Xcode es in die Projektdatei, und die ist öffentlich.
+1. `Config/Local.xcconfig.example` nach `Config/Local.xcconfig` kopieren und die eigene Team-ID eintragen. Git ignoriert die Kopie. Das Team nicht in Xcode unter „Signing & Capabilities“ wählen: Dann schreibt Xcode es in die Projektdatei.
 2. Weist Apple die Bundle-ID ab, was bei kostenlosen Konten vorkommen kann, in derselben Datei eine eigene eintragen.
 3. iPhone verbinden, dem Mac vertrauen und unter Einstellungen > Datenschutz & Sicherheit den Entwicklermodus einschalten.
 4. `Wuerfelradar.xcodeproj` öffnen, Schema „Wuerfelradar“ und das iPhone wählen, starten. Meldet das iPhone einen nicht vertrauenswürdigen Entwickler: Einstellungen > Allgemein > VPN & Geräteverwaltung.
@@ -72,11 +72,21 @@ Aus Version 0.2, seither nicht wiederholt:
 - Kopien zum Teilen verschwinden nach dem Teilen und beim Löschen der Protokolle, auf dem Mac ohne Teilen-Dialog geprüft
 - Ton auf dem Mac mit nachgestellten Meldungen: Unterbrechung, verfallener Klang, Hintergrund und ein neues Urteil ohne gemeldetes Ende. Ein echter Anruf war nicht dabei
 
-Bis auf das eine Foto sind alle Bilder berechnet. Holzmaserung und eine Spiegelung sind nachgebildet, Mischlicht und Verzeichnung nicht. Ein Teil hat einen Bildhauptpunkt neben der Mitte und fx ungleich fy, wie echte Kameras. Unter Linux wurde das fertige Paket nicht gebaut.
+Bis auf das eine Foto sind alle Bilder berechnet. Holzmaserung und eine Spiegelung sind nachgebildet, Mischlicht und Verzeichnung nicht. Ein Teil hat einen Bildhauptpunkt neben der Mitte und fx ungleich fy, wie echte Kameras. Seit 0.4.0 baut `RadarKit` auch unter Linux.
 
 ## Prüfliste fürs Gerät
 
-Zuerst das Neue, mit Hütchen auf dem bloßen Tisch:
+Neu in 0.4.0. Der App-Teil dieser Fassung entstand unter Linux ohne Xcode, geprüft ist dort nur seine Syntax:
+
+- [ ] Baut die App in Xcode ohne Fehler und Warnung? Läuft die Demo durch (Startseite, Farben mit drei Teilen)?
+- [ ] Startseite, Menü und Einstellungen in den vier Fenstergrößen ansehen: Passen Spielart und Spielerzahl, passt „Knapp daneben“ in eine Zeile?
+- [ ] „Aufgeben“ beim Nachbauen: Bleibt das Muster unsichtbar, auch beim Abräumen und nach „Feld neu ausrichten“?
+- [ ] „Finger weg!“ mit vier, sechs und acht Teilen: Kommt „Augen auf!“ schnell genug? Verrät etwas das Teil?
+- [ ] Nur eine Farbe, dann zwei: Kommt „Das sind alle“, gelingt danach eine Runde?
+- [ ] Zwei Farbtöne, die einander ähneln: Hält die App sie für eine Farbe?
+- [ ] Spielart mitten in der Runde wechseln
+
+Aus 0.3.0, mit Hütchen auf dem bloßen Tisch:
 
 - [ ] Vier Hütchen in vier Farben hinstellen: Findet die App sie von selbst, sitzen die Ringe an den Füßen? Wie lange dauert es?
 - [ ] Mit dem Lineal nachmessen: Stimmen Breite und Tiefe des Felds (Diagnose, Zeile „Feld“) auf einen halben Zentimeter? Falls nicht, stimmt die Tischfläche nicht
@@ -167,4 +177,4 @@ Womit das iPhone gestützt war und wie das Licht war, steht in keinem Protokoll:
 - **Mitschreiben:** `Witness` vergleicht den Spielstand vor und nach jedem Bild, das Spiel selbst weiß nichts davon. `Recorder` darf nie jemanden warten lassen. Was in den Dateien steht, erklärt `werkzeug/LIESMICH.md`.
 - **Nachrechnen gilt nur für gleichen Code:** Eine Änderung an `RadarVision` macht aus „= identisch“ ein „≠“. Dafür ist das Werkzeug da: Es zeigt, was sich an alten Aufnahmen ändert.
 - **Tipp auf das Bild** setzt die Ruhezeit zurück, weil er das iPhone erschüttert.
-- **Referenz** für Schwellen und Texte bleibt der Block `<script id="core">` in `../index.html`.
+- **Referenz** für Schwellen und Texte bleibt der Block `<script id="core">` in `wuerfelradar/index.html` von `sxxs/misc-public`.

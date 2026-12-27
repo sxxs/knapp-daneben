@@ -29,19 +29,24 @@ final class JudgingTests: XCTestCase {
         XCTAssertEqual(hueDifference(0, 180), 180)
     }
 
-    func testLearningNeedsEveryColourOnce() throws {
+    func testLearningTakesOneToFourColours() throws {
         func learn(_ hues: Double...) -> Result<[LearnedColor], LearnProblem> {
             learnColors(hues.map { Piece(color: nil, x: 0, y: 0, hue: $0, saturation: 0.7) })
         }
         XCTAssertEqual(try learn(225, 350, 150, 42).get().map(\.color), [.blau, .rot, .gruen, .gelb])
         XCTAssertEqual(try learn(225, 350, 150, 42).get().map(\.hue), [225, 350, 150, 42])
-        XCTAssertEqual(learn(225, 350, 150), .failure(.count(3)))
-        XCTAssertEqual(learn(225, 0, 5, 50), .failure(.wrongColors), "red twice, no green")
-        XCTAssertEqual(learn(225, 28, 40, 135), .failure(.tooSimilar), "orange next to yellow")
-        XCTAssertEqual(learn(.nan, .nan, .nan, .nan), .failure(.wrongColors))
-        XCTAssertEqual(LearnProblem.count(1).text, "Ich sehe eins von vier Teilen.")
-        XCTAssertEqual(LearnProblem.count(3).text, "Ich sehe drei von vier Teilen.")
-        XCTAssertEqual(LearnProblem.count(12).text, "Ich sehe 12 von vier Teilen.")
+        XCTAssertEqual(try learn(225, 350, 150).get().map(\.color), [.blau, .rot, .gruen])
+        XCTAssertEqual(try learn(212).get().map(\.color), [.blau])
+        let same = try learn(355, 5, 10, 350).get()
+        XCTAssertEqual(same.map(\.color), [.rot], "one colour on both sides of 0")
+        XCTAssertEqual(same[0].hue, 0, accuracy: 1e-9)
+        XCTAssertEqual(try learn(225, 0, 5, 50).get().map(\.color), [.blau, .rot, .gelb], "red twice")
+        XCTAssertEqual(try learn(20, 45).get().map(\.color), [.rot, .gelb], "two shades never share a name")
+        XCTAssertEqual(learn(20, 32, 44, 56, 135), .failure(.tooSimilar), "a chain from orange to yellow")
+        XCTAssertEqual(learn(0, 50, 100, 150, 218), .failure(.tooMany(5)))
+        XCTAssertEqual(learn(290), .failure(.unknown), "purple")
+        XCTAssertEqual(learn(.nan, .nan), .failure(.unknown))
+        XCTAssertEqual(learn(), .failure(.nothing))
     }
 
     func testAssignmentTakesTheSmallestSumNotTheNearestFirst() {

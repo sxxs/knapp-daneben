@@ -40,9 +40,9 @@ private struct StageButton: View {
 
     var body: some View {
         Button { model.tap() } label: { Color.clear.contentShape(Rectangle()) }
-            .buttonStyle(Pressed(frame: frame, waiting: model.canTap, asked: model.phase == .pattern))
+            .buttonStyle(Pressed(frame: frame, waiting: model.canTap, asked: model.phase == .pattern || model.phase == .colors))
             .disabled(!model.canTap)
-            .accessibilityLabel(model.phase == .clearing ? "Muster noch einmal merken" : "Muster merken")
+            .accessibilityLabel(model.phase == .colors ? "Das sind alle Farben" : model.phase == .clearing ? "Muster noch einmal merken" : "Muster merken")
     }
 
     private struct Pressed: ButtonStyle {

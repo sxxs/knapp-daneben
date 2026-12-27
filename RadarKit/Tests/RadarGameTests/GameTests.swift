@@ -37,7 +37,8 @@ final class FakeEyes: Eyes {
     func drift() -> Double? { edge }
 }
 
-final class GameTests: XCTestCase {
+/// A game with fake eyes and a clock, for all tests of the rules
+class GameTable: XCTestCase {
     var game = Game(settings: Settings())
     var eyes = FakeEyes()
     var now = 100.0
@@ -99,6 +100,9 @@ final class GameTests: XCTestCase {
         XCTAssertEqual(game.phase, .rebuild)
     }
 
+}
+
+final class GameTests: GameTable {
     let pattern = [P(.rot, 6, 6), P(.rot, 21, 13), P(.gelb, 13, 9)]
 
     func testWholeFlow() {
@@ -510,7 +514,7 @@ final class GameTests: XCTestCase {
         change(Array(four.prefix(3)))
         run(1.5)
         XCTAssertEqual(game.phase, .colors)
-        XCTAssertEqual(game.note, "Ich sehe drei von vier Teilen.")
+        XCTAssertEqual(game.note, "Ich sehe drei Teile in drei Farben.")
         XCTAssertNil(game.learned)
         change(four)
         eyes.hand = Vec2(2, 18)

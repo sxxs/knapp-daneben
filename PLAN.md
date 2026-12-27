@@ -1,8 +1,8 @@
-# Würfelradar als iPhone-App: Bauplan
+# Knapp daneben: Aufbau der App
 
-Versuch neben dem Web-Durchstich (`../index.html`, Bauplan `../PLAN.md`). Zielgeräte: iPhone 17 Pro und 14 Pro, iOS 17 oder neuer. Kein Netz, kein Tracking, keine fremden Bibliotheken. Kamerabilder verlassen das Gerät nie, außer jemand teilt selbst ein Bild oder ein Protokoll.
+Entstanden als Versuch neben dem Web-Durchstich (`WEBPLAN.md`). Spielregeln und nächste Schritte stehen in `SPIEL.md`. Zielgeräte: iPhone 17 Pro und 14 Pro, iOS 17 oder neuer. Kein Netz, kein Tracking, keine fremden Bibliotheken. Kamerabilder verlassen das Gerät nie, außer jemand teilt selbst ein Bild oder ein Protokoll.
 
-Stand: Version 0.3.0. Die ersten Fassungen liefen auf einem iPhone, das Prinzip überzeugt. Am Tisch störte: Das Papier rutscht ständig, es gab zu viele Prüfungen und zu lange Klänge, und die Knöpfe am unteren Rand sind hinter dem Glas schlecht zu erreichen. Darum stecken jetzt vier Hütchen das Feld ab, Papier geht weiter. Diese Fassung ist nur mit künstlichen Bildern auf dem Mac geprüft. Die Fragen unten sind offen. Bauen, Signieren und die Prüfliste fürs Gerät stehen in `HANDOFF.md`.
+Stand dieses Dokuments: Version 0.3.0, sie läuft auf dem iPhone. Die ersten Fassungen liefen auf einem iPhone, das Prinzip überzeugt. Am Tisch störte: Das Papier rutscht ständig, es gab zu viele Prüfungen und zu lange Klänge, und die Knöpfe am unteren Rand sind hinter dem Glas schlecht zu erreichen. Darum stecken jetzt vier Hütchen das Feld ab, Papier geht weiter. Die Fragen unten sind offen. Bauen, Signieren und die Prüfliste fürs Gerät stehen in `HANDOFF.md`.
 
 ## Was der Versuch klären soll
 

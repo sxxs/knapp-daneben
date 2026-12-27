@@ -19,6 +19,11 @@ struct RadarSnapshot: Sendable {
     var verdict: Verdict?
     var live: Sight?
     var round = 0, checks = 0
+    /// Whoever has laid the pattern builds it now. From here on nothing may show it.
+    var proving = false
+    var canGiveUp = false
+    var mode = Mode.rebuild
+    var match = Match(players: 1)
     /// Setting the sheet anew would not end the round; the player has been told to do it
     var keepsPattern = false, asksForSheet = false
     var motion = 0.0
@@ -68,9 +73,10 @@ final class RadarWorker: @unchecked Sendable {
 
     /// `deliver` is called on the queue of the worker, in order
     /// `pieces`: how many a pattern should have, nil if the number grows
-    init(settings: Settings, pieces: Int?, deliver: @escaping @Sendable (RadarSnapshot, [Effect]) -> Void) {
+    init(settings: Settings, pieces: Int?, mode: Mode, players: Int, deliver: @escaping @Sendable (RadarSnapshot, [Effect]) -> Void) {
         game = Game(settings: settings)
         game.fixedCount = pieces
+        _ = game.play(mode, players: players, now: 0)
         witness = Witness(settings: settings)
         self.deliver = deliver
     }
@@ -154,6 +160,10 @@ final class RadarWorker: @unchecked Sendable {
         last.live = game.live
         last.round = game.round
         last.checks = game.checks
+        last.proving = game.proving
+        last.canGiveUp = game.canGiveUp
+        last.mode = game.mode
+        last.match = game.match
         last.keepsPattern = game.keepsPattern
         last.asksForSheet = game.asksForSheet
         last.motion = game.motion
@@ -221,6 +231,7 @@ final class RadarWorker: @unchecked Sendable {
         }
     }
     func newPattern() { queue.async { [self] in command(.tap, "Knopf: neues Muster") { $0.newPattern(now: clock) } } }
+    func giveUp() { queue.async { [self] in command(.tap, "Knopf: aufgeben") { $0.giveUp(now: clock) } } }
     func tap() {
         queue.async { [self] in
             let before = game, effects = game.tap(now: clock)
@@ -239,10 +250,13 @@ final class RadarWorker: @unchecked Sendable {
         queue.async { [self] in witness.reported(choice, words: words, picture: picture, game: game, then: then) }
     }
     /// Before pictures come again after the menu
-    func goOn(pieces: Int?) {
+    func goOn(pieces: Int?, mode: Mode, players: Int) {
         queue.async { [self] in
             witness.paused = true
             game.fixedCount = pieces
+            var next = game
+            guard !next.play(mode, players: players, now: clock).isEmpty else { return }
+            command(.app, "Andere Spielart") { $0.play(mode, players: players, now: clock) }
         }
     }
     /// Look at every picture, for the diagnosis

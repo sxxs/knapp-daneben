@@ -191,7 +191,7 @@ final class Witness {
     }
 
     func tapped(before: Game, after: Game, effects: [Effect]) {
-        let what = after.wantsStore && !before.wantsStore ? "Tipp: Muster merken" : before.phase == .rebuild && !effects.isEmpty ? "Tipp: Urteil noch einmal" : "Tipp ohne Wirkung"
+        let what = after.wantsStore && !before.wantsStore ? before.phase == .colors ? "Tipp: das sind alle Farben" : "Tipp: Muster merken" : before.phase == .rebuild && !effects.isEmpty ? "Tipp: Urteil noch einmal" : "Tipp ohne Wirkung"
         recorder.note(.tap, what, ["phase": .text("\(before.phase)"), "canTap": .flag(before.canTap), "canRepeat": .flag(before.canRepeat), "wantsStore": .flag(before.wantsStore)])
         compare(before, after, effects)
     }

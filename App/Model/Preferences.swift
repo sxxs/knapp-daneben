@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import RadarGame
 import RadarLog
 import RadarTypes
 
@@ -48,6 +49,21 @@ enum PieceCount: String, CaseIterable {
     }
 }
 
+extension Mode {
+    var name: String {
+        switch self {
+        case .rebuild: "Nachbauen"
+        case .thief: "Finger weg!"
+        }
+    }
+    var line: String {
+        switch self {
+        case .rebuild: "Ein Spieler legt ein Muster, der nächste baut es auswendig nach. Gibt er auf, muss der erste es selbst schaffen."
+        case .thief: "Augen zu, einer verschiebt ein Teil. Die anderen finden es und schieben es zurück. Jeder Fehlgriff nützt dem Dieb."
+        }
+    }
+}
+
 /// What the player has chosen, kept in UserDefaults. AppModel listens and passes it on to the running game.
 @MainActor @Observable
 final class Preferences {
@@ -78,6 +94,10 @@ final class Preferences {
     var controlsOnTop: Bool { didSet { keep(controlsOnTop, "controlsOnTop", oldValue, nil, "Knöpfe: \(controlsOnTop ? "oben" : "unten")") } }
     // These two are read when a game begins or goes on, and they can only be changed while it rests
     var pieces: PieceCount { didSet { keep(pieces.rawValue, "pieces", oldValue.rawValue, nil, "Anzahl Teile: \(piecesText)") } }
+    /// What is played. Read at the same moments as the number of pieces.
+    var mode: Mode { didSet { keep(mode.rawValue, "mode", oldValue.rawValue, nil, "Spielart: \(mode.name)") } }
+    /// 1 to 4. The thief needs somebody who searches, so there it counts as two at least.
+    var players: Int { didSet { keep(players, "players", oldValue, nil, "Spieler: \(players)") } }
     /// Commands by voice. The microphone stays closed without it.
     var listens: Bool { didSet { keep(listens, "listens", oldValue, nil, "Sprachbefehle: \(listens ? "an" : "aus")") } }
     /// What marks the corners of the field
@@ -100,6 +120,8 @@ final class Preferences {
         keepsPictures = Recorder.shared.keepsPictures
         controlsOnTop = flag("controlsOnTop")
         pieces = store.string(forKey: Self.key("pieces")).flatMap(PieceCount.init) ?? .growing
+        mode = store.string(forKey: Self.key("mode")).flatMap(Mode.init) ?? .rebuild
+        players = min(4, max(1, store.object(forKey: Self.key("players")) as? Int ?? 2))
         listens = store.bool(forKey: Self.key("listens"))
         kind = store.string(forKey: Self.key("field")).flatMap(FieldKind.init) ?? .table
         knowsHow = store.bool(forKey: Self.key("knowsHow"))
@@ -119,8 +141,9 @@ final class Preferences {
         settings = Settings()
         (volume, speaks, holdsLook, usesLidar, showsSweep) = (1, true, true, true, true)
         (controlsOnTop, pieces, listens, kind) = (true, .growing, false, .table)
+        (mode, players) = (.rebuild, 2)
         keepsPictures = Recorder.keepsPicturesByDefault
-        for name in ["volume", "speaks", "holdsLook", "usesLidar", "showsSweep", "controlsOnTop", "pieces", "listens", "field"] { store.removeObject(forKey: Self.key(name)) }
+        for name in ["volume", "speaks", "holdsLook", "usesLidar", "showsSweep", "controlsOnTop", "pieces", "mode", "players", "listens", "field"] { store.removeObject(forKey: Self.key(name)) }
     }
 
     /// nil: a value of its own, set in the fine tuning
@@ -146,13 +169,13 @@ final class Preferences {
         func word(_ on: Bool) -> String { on ? "an" : "aus" }
         return ["Hand mit LiDAR erkennen: \(word(usesLidar))", "Belichtung festhalten: \(word(holdsLook))",
                 "Ansagen: \(word(speaks)), Lautstärke \(Int((volume * 100).rounded())) %, Suchstrahl: \(word(showsSweep)), Bilder mitschreiben: \(word(keepsPictures))",
-                "Feld aus: \(kind == .table ? "Hütchen" : "Papier"), Hilfe: \(help.rawValue), Anzahl Teile: \(piecesText), Knöpfe: \(controlsOnTop ? "oben" : "unten"), Sprachbefehle: \(word(listens))",
+                "Spielart: \(mode.name), Spieler: \(players), Feld aus: \(kind == .table ? "Hütchen" : "Papier"), Hilfe: \(help.rawValue), Anzahl Teile: \(piecesText), Knöpfe: \(controlsOnTop ? "oben" : "unten"), Sprachbefehle: \(word(listens))",
                 "Werte: " + (Knob.all + Knob.chosen).map { "\($0.id) \(german(settings[keyPath: $0.path], $0.digits))" }.joined(separator: ", ")]
     }
 
     var data: [String: Value] {
         ["usesLidar": .flag(usesLidar), "holdsLook": .flag(holdsLook), "speaks": .flag(speaks), "volume": .number(volume, digits: 2),
          "showsSweep": .flag(showsSweep), "keepsPictures": .flag(keepsPictures),
-         "controlsOnTop": .flag(controlsOnTop), "pieces": .text(piecesText), "listens": .flag(listens), "field": .text(kind.rawValue), "settings": .group(settings.values.mapValues { .number($0) })]
+         "controlsOnTop": .flag(controlsOnTop), "pieces": .text(piecesText), "mode": .text(mode.rawValue), "players": .number(Double(players)), "listens": .flag(listens), "field": .text(kind.rawValue), "settings": .group(settings.values.mapValues { .number($0) })]
     }
 }

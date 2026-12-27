@@ -2,7 +2,7 @@
 
 Die App schreibt auf, was sie sieht und entscheidet. Damit lässt sich am Mac klären, was am Tisch schiefging, ohne dabei gewesen zu sein. Alles bleibt auf dem iPhone, bis es jemand teilt oder abholt.
 
-**Aufnahmen gehören nie ins Repo.** Es ist öffentlich, und die Bilder zeigen jemandes Tisch. `protokolle-holen.sh` und `nachspiel --bilder` weigern sich, dorthin zu schreiben, und `../.gitignore` übergeht die üblichen Namen. Umbenannte Dateien übergeht es nicht.
+**Aufnahmen gehören nie ins Repo.** Die Bilder zeigen jemandes Tisch. `protokolle-holen.sh` und `nachspiel --bilder` weigern sich, dorthin zu schreiben, und `../.gitignore` übergeht die üblichen Namen. Umbenannte Dateien übergeht es nicht.
 
 ## Holen
 

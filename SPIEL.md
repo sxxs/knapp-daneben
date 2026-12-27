@@ -1,0 +1,43 @@
+# Knapp daneben: Spielregeln und Entscheidungen
+
+Stand: Version 0.4.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+
+## Gebaut
+
+### Nachbauen
+
+- 1 bis 4 Spieler. Spieler 1 legt, Spieler 2 baut auswendig nach, danach legt Spieler 2 für den nächsten. Die App kennt nur Nummern und fragt nie nach Namen.
+- **Wer legt, muss es selbst können.** Tippt der Nachbauer auf „Aufgeben“, wird das Feld geräumt, und der Leger baut das eigene Muster nach. Das bremst Muster, die niemand schaffen kann.
+- Punkte: nachgebaut 1 für den Nachbauer, selbst gekonnt 1 für den Leger, selbst nicht gekonnt 2 für den Nachbauer.
+- Mindestanforderungen, nur zu mehreren: zwei Teile, 3 cm Abstand voneinander, die äußersten 8 cm auseinander (auf kleinen Feldern weniger), nicht das Muster der letzten Runde. Sonst: „Das ist ja peinlich leicht.“
+- „Neues Muster“ im Menü bricht eine Runde ohne Punkte ab. Allein gibt es weder Punkte noch Mindestanforderungen.
+
+### Finger weg!
+
+- 2 bis 4 Spieler. Alle legen zusammen mindestens drei Teile. Tippen, Augen zu, der Dieb verschiebt genau ein Teil, mindestens Toleranz + 1,5 cm weit. Die App sagt „Augen auf!“, wenn sie genau eine Änderung sieht.
+- Wegnehmen, Dazulegen, Austauschen, zwei Teile und zu kleine Verschiebungen lehnt sie ab. Gestreifte Teile (bis 2 cm) zählen nicht.
+- Die anderen schieben das Teil zurück. Ein berührtes Teil klingt wie beim Nachbauen. Lag es richtig, ist das ein Fehlgriff.
+- Punkte für den Dieb: 1 je Fehlgriff, höchstens 2, und 3 fürs Aufgeben. Beim Aufgeben nennt die App die Farbe.
+- **Bevor jemand ein Teil bewegt, darf nichts verraten, welches es war**: kein Ton, kein Text, kein Ring. Auch danach nennt die App nur berührte Teile.
+
+### Farben
+
+- Gelernt wird, was da liegt: eine bis vier Farben, beliebig viele Teile. Vier Farben erkennt die App von selbst, bei weniger tippt jemand, denn es könnten noch Teile kommen.
+- Teile mit weniger als 20° Abstand im Farbton gelten als gleiche Farbe. Lila kennt die App nicht.
+- Mehrere gleiche Teile klingen gleich, von links nach rechts. Beim Verschieben klingt nur das bewegte, der Ring im Bild zeigt es.
+
+## Als Nächstes, in dieser Reihenfolge
+
+1. Tipps und Auftragskarten. Tipps müssen stimmen („Drei liegen in einer Linie“, „Hinten links ist leer“) und kosten einen Punkt. Karten schreiben Spieler 1 etwas vor („Bau ein Dreieck, aber ein Teil gehört nicht dazu“).
+2. Deutsche Stimme mit Qwen TTS, vorab gerendert und mitgeliefert. „Gemerkt“ hat bei 1 bis 5 Teilen in vier Farben 125 Fälle, also ganze Sätze. Zahlen aus „Finger weg!“ (Sekunden, Zentimeter) brauchen eine Lösung.
+3. Stille Post ab 3 Spielern: Jeder baut nach, was der Vorgänger gebaut hat, ohne Töne. Am Ende zeigt die App, wie das Muster gewandert ist.
+4. Allein: Muster kurz auf dem Bildschirm, Aufgabe des Tages, Schatzsuche nach Gehör.
+5. Wetten: Wer sagt die kleinste Abweichung an?
+6. Beleidigter Schiedsrichter („Knapp. Also falsch.“), Störgeräusch einmal je Partie.
+
+## Offen
+
+- Schafft die Erkennung sechs bis acht Teile auf dem Tisch, ohne dass sie einander verdecken?
+- Sind 3 Punkte fürs Aufgeben zu viel, und werden 3 und 8 cm beim Legen als gerecht empfunden? Beides sind Startwerte ohne Spieltest.
+- Die App sieht nicht, ob jemand blinzelt.
+- Der Name „Knapp daneben“ ist im App Store nicht geprüft, eine kurze Websuche fand keine App dieses Namens.

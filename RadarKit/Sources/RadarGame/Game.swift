@@ -1,7 +1,12 @@
 import Foundation
 import RadarTypes
 
-public enum Phase: Equatable, Sendable { case corners, empty, colors, pattern, clearing, rebuild }
+public enum Phase: Equatable, Sendable { case corners, empty, colors, pattern, clearing
+    /// The eyes are shut and one piece is being moved, only in `Mode.thief`
+    case theft
+    /// Somebody builds the pattern, or looks for the piece that was moved
+    case rebuild
+}
 
 /// What the app has to do. `speak` after a `play` in the same list waits until the score has ended; nothing waits for speech.
 public enum Effect: Equatable, Sendable {
@@ -27,7 +32,13 @@ public struct Game: Sendable {
     /// Always so many pieces; nil: the number grows with the rounds won
     public var fixedCount: Int?
     /// How many pieces the next pattern should have. Only a suggestion: whatever lies there is stored.
-    public var suggested: Int { fixedCount ?? level }
+    public var suggested: Int { steals ? max(Self.crowds.lowerBound - 1, fixedCount ?? crowd) : fixedCount ?? level }
+    public private(set) var mode = Mode.rebuild
+    public private(set) var match = Match(players: 1)
+    /// Whoever has laid the pattern has to build it now, because the other one has given up
+    public private(set) var proving = false
+    /// How often somebody has pushed a piece that lay right, while looking for the one that was moved
+    public private(set) var grips = 0
     public private(set) var phase = Phase.corners
     /// The player has tapped, the pattern is stored as soon as the sheet rests
     public private(set) var wantsStore = false
@@ -44,7 +55,7 @@ public struct Game: Sendable {
     /// The sheet rests and pictures are being collected for a decision
     public private(set) var measuring = false
     /// A sheet that is set anew now would take the round along: places are stored in sheet coordinates
-    public var keepsPattern: Bool { pattern != nil && !crooked && (phase == .clearing || phase == .rebuild || waiting != nil) }
+    public var keepsPattern: Bool { pattern != nil && !crooked && (phase == .clearing || phase == .theft || phase == .rebuild || waiting != nil) }
     /// The player has just been told to set the sheet anew
     public var asksForSheet: Bool { phase != .corners && hint.contains(again) }
 
@@ -56,6 +67,15 @@ public struct Game: Sendable {
     /// The pieces of this round as they were when each of them last sounded
     private var heard: [Verdict.Item] = []
     private var level = Self.levels.lowerBound
+    private var crowd = Self.crowds.lowerBound
+    /// The pattern stored last. `open`: its round is not over, so it may be stored once more to correct it.
+    private var last: [Piece]?, open = false
+    /// How the pieces lay when the eyes were opened
+    private var stolen: [Piece]?
+    /// s that the search has taken, without the time in the menu
+    private var searching = 0.0
+    /// There are pieces on the field whose colours could be learned
+    private var ready = false
     private var trouble: (text: String, since: Double)?
     /// The player has heard that this trouble prevents an answer
     private var complained = false
@@ -91,6 +111,15 @@ public struct Game: Sendable {
     /// cm: a field measured twice is not exactly the same
     private static let sameSize = 1.0
     private static let levels = 2...4
+    /// Pieces for `Mode.thief`: among three the one that was moved is found at once
+    private static let crowds = 4...8
+    /// cm: pieces that are only brushed by a sleeve
+    private var rest: Double { min(2, settings.tolerance) }
+    /// cm: so far the thief has to move the piece, otherwise it still counts as right
+    private var leastTheft: Double { settings.tolerance + 1.5 }
+    private var steals: Bool { mode == .thief }
+    /// Points and the rule that whoever lays a pattern must be able to build it need somebody else
+    private var together: Bool { match.players > 1 }
 
     public init(settings: Settings) { self.settings = settings }
 
@@ -114,10 +143,11 @@ public struct Game: Sendable {
         switch phase {
         case .corners: "Sitzen die Ecken?"
         case .empty: paper ? "Blatt leer?" : "Feld leer?"
-        case .colors: "Farben lernen"
+        case .colors: wantsStore ? "Moment …" : "Farben lernen"
         case .pattern: wantsStore ? "Moment …" : "Muster legen, dann tippen"
         case .clearing: "Abräumen"
-        case .rebuild: "Nachbauen"
+        case .theft: "Augen zu!"
+        case .rebuild: steals ? "Welches Teil?" : proving ? "Selbst nachbauen" : "Nachbauen"
         }
     }
 
@@ -138,15 +168,23 @@ public struct Game: Sendable {
             ? "Die vier Punkte gehören auf die Ecken des leeren Blatts. Zieh sie zurecht, wenn sie danebenliegen. Passt das Blatt nicht ins Bild, dreh das iPhone quer."
             : "Stell vier Hütchen als Ecken auf den Tisch. Die vier Punkte gehören an ihren Fuß. Zieh sie zurecht, wenn sie danebenliegen. Passt das Feld nicht ins Bild, dreh das iPhone quer."
         case .empty: paper ? "Es darf nichts auf dem Blatt liegen." : "Zwischen den Hütchen darf nichts liegen."
-        case .colors: "Leg je ein rotes, gelbes, grünes und blaues Teil mit Abstand \(paper ? "auf das Blatt" : "in das Feld"). Dann Hand weg."
-        case .pattern: wantsStore ? "Hände weg, ich schaue." : "Vorschlag: \(count(suggested)). Tippe leicht auf das Bild, damit das iPhone nicht verrutscht."
-        case .clearing: "Falsch gemerkt? Tippe noch einmal auf das Bild."
-        case .rebuild: "\(count(pattern?.count ?? 0)), dann Hand weg."
+        case .colors: wantsStore ? "Hände weg, ich schaue." : "Leg von jeder Farbe, mit der ihr spielt, ein Teil \(paper ? "auf das Blatt" : "in das Feld"). Sind es weniger als vier Farben, tippe danach auf das Bild."
+        case .pattern: wantsStore ? "Hände weg, ich schaue." : steals
+            ? "Alle legen zusammen, Vorschlag: \(count(suggested)). Dann tippe leicht auf das Bild und macht die Augen zu, nur \(Match.name(match.turn)) nicht."
+            : "\(together ? "\(Match.name(match.turn)) legt. " : "")Vorschlag: \(count(suggested)). Tippe leicht auf das Bild, damit das iPhone nicht verrutscht."
+        case .clearing: proving ? "Räumt das Feld leer. Dann baut \(Match.name(match.turn)) das eigene Muster nach." : "Falsch gemerkt? Tippe noch einmal auf das Bild."
+        case .theft: "\(Match.name(match.turn)) verschiebt ein Teil, mindestens \(decimal(leastTheft)) cm weit. Alle anderen: Augen zu."
+        case .rebuild: steals ? "Ein Teil liegt falsch. Schiebt es zurück, dann Hand weg."
+            : "\(together ? "\(Match.name(proving ? match.turn : match.next)) baut. " : "")\(count(pattern?.count ?? 0)), dann Hand weg."
         }
     }
 
     /// A tap would store the pattern
-    public var canTap: Bool { (phase == .pattern || phase == .clearing) && !wantsStore && clock >= busyUntil }
+    public var canTap: Bool {
+        (phase == .pattern || (phase == .clearing && !proving) || (phase == .colors && ready)) && !wantsStore && clock >= busyUntil
+    }
+    /// Somebody may give up and that has consequences. Alone there is only a new pattern.
+    public var canGiveUp: Bool { phase == .rebuild && together }
     /// A tap would play the last judgement again
     public var canRepeat: Bool { phase == .rebuild && verdict != nil && clock >= busyUntil }
 
@@ -180,9 +218,12 @@ public struct Game: Sendable {
     /// Back to the corners. A running round waits for them.
     @discardableResult
     public mutating func forgetSheet(now: Double) -> [Effect] {
-        let next = !keepsPattern ? nil : phase == .corners ? waiting : phase, round = pattern, edge = storedDrift
+        let next = !keepsPattern ? nil : phase == .corners ? waiting : phase, round = pattern, edge = storedDrift, rules = (open, proving, stolen)
         forget()
-        if next != nil { (waiting, pattern, storedDrift) = (next, round, edge) }
+        if next != nil {
+            (waiting, pattern, storedDrift) = (next, round, edge)
+            (open, proving, stolen) = rules
+        }
         trouble = nil // it was about the sheet as it lay
         complained = false
         go(.corners, now)
@@ -200,13 +241,56 @@ public struct Game: Sendable {
     public mutating func newPattern(now: Double) -> [Effect] {
         // Whoever has begun to build and wants another one could not do this one
         if (phase == .corners ? waiting : phase) == .rebuild, let laid = pattern?.count {
-            level = max(Self.levels.lowerBound, min(level, laid - 1))
+            if steals { crowd = max(Self.crowds.lowerBound, min(crowd, laid - 1)) } else { level = max(Self.levels.lowerBound, min(level, laid - 1)) }
         }
         if phase == .corners { forget() }
-        guard phase == .pattern || phase == .clearing || phase == .rebuild else { return [] }
+        guard phase == .pattern || phase == .clearing || phase == .theft || phase == .rebuild else { return [] }
         forget()
         go(.pattern, now)
         return []
+    }
+
+    /// What is played and by how many. A change ends the round and begins to count anew.
+    public mutating func play(_ new: Mode, players: Int, now: Double) -> [Effect] {
+        let players = max(new == .thief ? 2 : 1, players)
+        guard new != mode || players != match.players else { return [] }
+        mode = new
+        match = Match(players: players)
+        let log = Effect.log("Es wird gespielt: \(new == .thief ? "Finger weg" : "Nachbauen"), \(players == 1 ? "allein" : "zu \(numberWord(players))")")
+        // Before the colours are learned there is no round yet
+        if phase != .empty, phase != .colors { forget() }
+        if phase == .clearing || phase == .theft || phase == .rebuild || phase == .pattern { go(.pattern, now) }
+        return [log]
+    }
+
+    /// Whoever builds or looks for the piece cannot do it. Whoever has laid the pattern has to show then that it can be done.
+    public mutating func giveUp(now: Double) -> [Effect] {
+        clock = max(clock, now)
+        guard canGiveUp else { return [] }
+        let laid = pattern?.count ?? 0
+        if steals {
+            let piece = stolen.flatMap { changes(from: pattern ?? [], to: $0, rest: rest) }?.first?.piece.color
+            crowd = max(Self.crowds.lowerBound, min(crowd, laid - 1))
+            return over(3, to: match.turn, "\(piece.map { "Verschoben war \(ColorInfo.of($0).wording(1)) Teil." } ?? "Nicht gefunden.")", now)
+        }
+        level = max(Self.levels.lowerBound, min(level, laid - 1))
+        if proving { return over(2, to: match.next, "\(Match.name(match.turn)) kann das eigene Muster nicht.", now) }
+        proving = true
+        verdict = nil
+        heard = []
+        let text = "\(Match.name(match.next)) gibt auf. Jetzt muss \(Match.name(match.turn)) das Muster selbst nachbauen."
+        go(.clearing, now, text)
+        return [.speak(text), .log(text)]
+    }
+
+    /// The end of a round among several players
+    private mutating func over(_ points: Int, to player: Int, _ text: String, _ now: Double) -> [Effect] {
+        match.add(points, to: player)
+        let prize = points == 0 ? "" : " \(points == 1 ? "Ein Punkt" : "\(capital(numberWord(points))) Punkte") für \(Match.name(player))."
+        match.pass()
+        forget()
+        go(.pattern, now, text + prize)
+        return [.speak(text + prize), .log("\(text)\(prize) Stand \(match.points.map(String.init).joined(separator: ":"))")]
     }
 
     /// "Muster merken", or the last judgement again while the copy is built. The tap shakes the phone, so the rest starts anew.
@@ -214,19 +298,20 @@ public struct Game: Sendable {
         clock = max(clock, now)
         if phase == .rebuild { return repeatVerdict(now: now) }
         guard canTap else { return [] }
-        go(.pattern, now)
+        go(phase == .colors ? .colors : .pattern, now)
         wantsStore = true
         complained = false
         tappedAt = now
         return []
     }
 
-    /// All pieces once more, also those that rest: four of them are hard to remember
+    /// All pieces once more, also those that rest: four of them are hard to remember. While a piece is looked for only
+    /// those that were touched: the others would give it away.
     public mutating func repeatVerdict(now: Double) -> [Effect] {
         clock = max(clock, now)
         guard canRepeat, let verdict else { return [] }
         restart(now)
-        return [play(score(verdict, settings, all: true), now)] + words(verdict, all: true) + [.log("Urteil noch einmal: \(verdict.text)")]
+        return [play(score(verdict, settings, all: !steals), now)] + words(verdict, all: !steals) + [.log("Urteil noch einmal: \(verdict.text)")]
     }
 
     // MARK: One picture
@@ -234,6 +319,7 @@ public struct Game: Sendable {
     /// `eyes` is nil when the picture shows nothing of the sheet. `trackingTrouble` says why the position of the phone
     /// is uncertain. `always` looks at every picture, for the diagnosis.
     public mutating func step(now: Double, eyes: Eyes?, trackingTrouble: String?, always: Bool) -> [Effect] {
+        if phase == .rebuild, steals { searching += min(1, max(0, now - clock)) }
         if now - clock > 1 { // the camera was away, the sheet may have changed meanwhile
             restart(now)
             if wantsStore { tappedAt = now }
@@ -264,7 +350,7 @@ public struct Game: Sendable {
             if told { told = false; message = "" }
         }
         let still = now - restingSince
-        let wanted = (phase != .pattern || wantsStore) && (phase != .rebuild || changed)
+        let wanted = (phase != .pattern || wantsStore) && ((phase != .rebuild && phase != .theft) || changed)
         measuring = wanted && still > Self.settle && now >= busyUntil
         if measuring || always {
             let sight = eyes.look(colors: learned, settings: settings)
@@ -307,14 +393,24 @@ public struct Game: Sendable {
             case .success(let p): pieces = p
             case .failure(let why): message = reason(why, placedDrift, eyes); return []
             }
+            let asked = wantsStore
+            wantsStore = false
+            ready = false
             switch learnColors(pieces) {
             case .failure(let problem):
+                if asked { return unclear(problem.text, now) }
                 message = pieces.isEmpty ? "" : problem.text // nothing there yet is no news
+                return []
+            case .success(let colors) where colors.count < PieceColor.allCases.count && !asked:
+                // More may follow, only the player knows
+                ready = true
+                message = "Ich sehe \(pieces.count == 1 ? "ein Teil" : "\(numberWord(pieces.count)) Teile") in \(colors.count == 1 ? "einer Farbe" : "\(numberWord(colors.count)) Farben")."
                 return []
             case .success(let colors):
                 learned = colors
                 let list = colors.map { "\(ColorInfo.of($0.color).name) \(decimal($0.hue.rounded().truncatingRemainder(dividingBy: 360), 0))°/\(decimal($0.saturation, 2))" }
-                go(.pattern, now, "Farben gelernt.")
+                go(.pattern, now, colors.count == PieceColor.allCases.count ? "Farben gelernt."
+                    : colors.count == 1 ? "Eine Farbe gelernt: \(ColorInfo.of(colors[0].color).name)." : "\(capital(numberWord(colors.count))) Farben gelernt.")
                 return [play(.tick, now), .holdLook(true), .log("Farben: \(list.joined(separator: ", ")). Gesehen: \(describe(pieces))")]
             }
 
@@ -325,7 +421,11 @@ public struct Game: Sendable {
             case .failure(let why): return unclear(reason(why, placedDrift, eyes), now)
             case .success(let pieces) where pieces.isEmpty: return unclear("Ich sehe kein Teil.", now)
             case .success(let pieces):
+                if let why = refusal(pieces) { return refuse(why, now) }
                 pattern = pieces
+                last = pieces
+                open = true
+                proving = false
                 verdict = nil
                 heard = []
                 checks = 0
@@ -335,9 +435,12 @@ public struct Game: Sendable {
                 let text = rememberText(pieces)
                 let far = storedDrift.map { $0.isFinite && $0 > Self.driftLimit } ?? false
                 crooked = far || moved(placedDrift, storedDrift)
-                go(.clearing, now, crooked ? "\(text) Achtung: \(slipped) Dann leg das Muster noch einmal." : text)
+                // On a field that has slipped nobody can tell a moved piece from one that rests
+                if crooked, steals { return refuse(slipped, now) }
+                go(steals ? .theft : .clearing, now, crooked ? "\(text) Achtung: \(slipped) Dann leg das Muster noch einmal." : text)
                 changed = false // the pattern may lie there as long as the players like
-                return [.speak(text), .log("Runde \(round): \(text) \(describe(pieces)). \(driftText(storedDrift))")]
+                let shut = steals ? " Augen zu! \(Match.name(match.turn)) verschiebt ein Teil." : ""
+                return [.speak(text + shut), .log("Runde \(round): \(text) \(describe(pieces)). \(driftText(storedDrift))")]
             }
 
         case .clearing:
@@ -352,6 +455,33 @@ public struct Game: Sendable {
             case .failure(let why) where changed:
                 return doubt(reason(why, storedDrift, eyes), still, now)
             default: return []
+            }
+
+        case .theft:
+            guard still >= settings.checkTime else { return [] }
+            let laid = pattern ?? []
+            switch seen {
+            case .failure(let why): return doubt(reason(why, storedDrift, eyes), still, now)
+            case .success(let pieces) where pieces.count < laid.count:
+                return miscounted("Wegnehmen gilt nicht. Ich sehe \(count(pieces.count)) statt \(laid.count).", still, eyes, now)
+            case .success(let pieces) where pieces.count > laid.count:
+                return miscounted("Dazulegen gilt nicht. Ich sehe \(count(pieces.count)) statt \(laid.count).", still, eyes, now)
+            case .success(let pieces):
+                let drift = eyes.drift()
+                if moved(storedDrift, drift) { return doubt(slipped, still, now, edgeText(drift)) }
+                guard let moved = changes(from: laid, to: pieces, rest: rest) else { return refuse("Austauschen gilt nicht. Das sind andere Farben.", now) }
+                guard let one = moved.first else { return doubt("Alles liegt noch wie vorher.", still, now) }
+                if moved.count > 1 { return refuse("Ich sehe \(numberWord(moved.count)) verschobene Teile. Nur eins ist erlaubt.", now) }
+                if one.distance < leastTheft { return refuse("Zu wenig. Mindestens \(decimal(leastTheft)) Zentimeter.", now) }
+                stolen = pieces
+                grips = 0
+                searching = 0
+                verdict = nil
+                heard = []
+                go(.rebuild, now, "Augen auf!")
+                changed = false
+                return [play(.tick, now), .speak("Augen auf! Ein Teil liegt falsch."),
+                        .log("Verschoben: \(one.piece.color.map { ColorInfo.of($0).name } ?? "?") um \(decimal(one.distance)) cm. \(describe(pieces)). \(edgeText(drift))")]
             }
 
         case .rebuild:
@@ -376,6 +506,9 @@ public struct Game: Sendable {
     private mutating func check(_ found: [Piece], _ edge: String, _ now: Double) -> [Effect] {
         var result = judge(pattern: pattern ?? [], found: found, tolerance: settings.tolerance)
         let first = heard.isEmpty
+        // Otherwise every piece would be news, and the sounds would tell which one was moved
+        if first, steals, let stolen { heard = judge(pattern: pattern ?? [], found: stolen, tolerance: settings.tolerance).items }
+        let wrong = steals ? result.grips(since: heard) : 0
         heard = result.compare(with: heard)
         changed = false
         told = false
@@ -383,26 +516,63 @@ public struct Game: Sendable {
         frames = []
         // An arm has passed, or somebody has only touched a piece. Whoever waits hears that it was seen.
         guard result.won || result.items.contains(where: \.moved) else {
-            message = "\(result.text) Nichts hat sich bewegt."
+            message = steals ? "Nichts hat sich bewegt." : "\(result.text) Nichts hat sich bewegt."
             return [play(.tick, now), .log("Nichts bewegt: \(result.text) \(edge)")]
         }
         // What was heard last stays: that is what is repeated
         verdict = result
         checks += 1
-        if result.won {
-            level = min(Self.levels.upperBound, max(level, found.count + 1))
-            go(.pattern, now, "Alles richtig!")
-        } else { message = result.text }
-        return [play(score(result, settings), now)] + words(result) + [
-            .log("Runde \(round), Prüfung \(checks): \(result.text)\(first ? "" : " Bewegt: \(news(result)).") Gesehen: \(describe(found)). \(edge)")]
+        grips += wrong
+        let record = Effect.log("Runde \(round), Prüfung \(checks): \(result.text)\(first ? "" : " Bewegt: \(news(result)).") Gesehen: \(describe(found)). \(edge)")
+        let sound = play(score(result, settings), now)
+        guard result.won else {
+            var shown = result
+            if steals { shown.items = result.items.filter(\.moved) }
+            let scold = wrong == 0 ? "" : wrong == 1 ? "Das lag richtig. " : "Die lagen richtig. "
+            message = scold + shown.text
+            return [sound] + words(result, before: scold) + [record]
+        }
+        open = false
+        if steals {
+            let time = Int(searching.rounded()), prize = min(2, grips)
+            if grips == 0 { crowd = min(Self.crowds.upperBound, max(crowd, found.count + 1)) }
+            let effects = over(prize, to: match.turn, "Gefunden nach \(time == 1 ? "einer Sekunde" : "\(time) Sekunden"), \(grips == 0 ? "ohne Fehlgriff" : grips == 1 ? "ein Fehlgriff" : "\(numberWord(grips)) Fehlgriffe").", now)
+            verdict = result
+            return [sound] + effects + [record]
+        }
+        level = min(Self.levels.upperBound, max(level, found.count + 1))
+        if together {
+            let effects = proving ? over(1, to: match.turn, "Selbst gekonnt.", now) : over(1, to: match.next, "Alles richtig!", now)
+            verdict = result // the app shows and plays it
+            return [sound] + effects + [record]
+        }
+        go(.pattern, now, "Alles richtig!")
+        return [sound] + words(result) + [record]
+    }
+
+    /// Why this pattern is not taken
+    private func refusal(_ pieces: [Piece]) -> String? {
+        if steals {
+            let least = Self.crowds.lowerBound - 1
+            return pieces.count < least ? "Dafür brauche ich mindestens \(numberWord(least)) Teile." : nil
+        }
+        return together ? tooEasy(pieces, last: open ? nil : last, size: size, tolerance: settings.tolerance) : nil
+    }
+
+    /// The app has understood what lies there, but it breaks a rule. That is said aloud: nobody may be looking at the screen.
+    private mutating func refuse(_ text: String, _ now: Double) -> [Effect] {
+        changed = false
+        told = true
+        return unclear(text, now) + [.speak(text)]
     }
 
     /// Speech waits for the end of the tones, see Effect. One sentence after the other in a single text: a second text
     /// would cut the first one off.
-    private func words(_ verdict: Verdict, all: Bool = false) -> [Effect] {
+    private func words(_ verdict: Verdict, all: Bool = false, before: String = "") -> [Effect] {
         let hint = verdict.hint ?? (all ? verdict.hint(all: true) : nil)
         let all = (verdict.missing.isEmpty ? [] : [missingText(verdict.missing)]) + (settings.help == .direction ? [hint].compactMap { $0 } : [])
-        return all.isEmpty ? [] : [.speak(all.joined(separator: " "))]
+        let text = before + all.joined(separator: " ")
+        return text.isEmpty ? [] : [.speak(text.trimmingCharacters(in: .whitespaces))]
     }
 
     private func news(_ verdict: Verdict) -> String {
@@ -416,6 +586,9 @@ public struct Game: Sendable {
 
     private mutating func forget() {
         pattern = nil
+        open = false
+        stolen = nil
+        proving = false
         verdict = nil
         heard = []
         live = nil
@@ -449,6 +622,7 @@ public struct Game: Sendable {
         phase = next
         message = text
         wantsStore = false
+        ready = false
         told = false
         changed = true
         restart(now)
@@ -474,7 +648,7 @@ public struct Game: Sendable {
         let since = trouble?.since ?? now
         trouble = (text, since)
         // Nobody looks at the screen while playing: whoever waits for an answer has to hear that there is none
-        let waiting = !complained && (wantsStore || (phase == .rebuild && changed))
+        let waiting = !complained && (wantsStore || ((phase == .rebuild || phase == .theft) && changed))
         if waiting, now - max(since, tappedAt) >= settings.unclearTime || overdue, now >= busyUntil {
             if wantsStore { message = "Ich habe nichts gemerkt." }
             wantsStore = false

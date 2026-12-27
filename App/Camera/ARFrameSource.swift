@@ -81,7 +81,7 @@ final class ARFrameSource: NSObject, FrameSource {
         }
     }
 
-    private static let denied = "Die Kamera ist nicht erlaubt. Such in den Einstellungen den Eintrag Würfelradar und schalte dort die Kamera ein."
+    private static let denied = "Die Kamera ist nicht erlaubt. Such in den Einstellungen den Eintrag „Knapp daneben“ und schalte dort die Kamera ein."
 
     private func run(newWorld: Bool = false) {
         guard wanted else { return }
@@ -147,7 +147,7 @@ final class ARFrameSource: NSObject, FrameSource {
         case .interrupted:
             Recorder.shared.note(.camera, "ARKit unterbrochen")
             look.apply(false)
-            report("Die Kamera ist unterbrochen. Kehr zu Würfelradar zurück und schließe andere Apps mit Kamera.")
+            report("Die Kamera ist unterbrochen. Kehr zu „Knapp daneben“ zurück und schließe andere Apps mit Kamera.")
         case .resumed:
             Recorder.shared.note(.camera, "Unterbrechung vorbei")
             report(nil)
@@ -175,7 +175,7 @@ final class ARFrameSource: NSObject, FrameSource {
         default:
             failures += 1
             guard failures <= 3 else {
-                return report("Die Kamera startet nicht (Fehler \(code)). Schließe andere Apps mit Kamera, beende Würfelradar und öffne es neu.")
+                return report("Die Kamera startet nicht (Fehler \(code)). Schließe andere Apps mit Kamera, beende „Knapp daneben“ und öffne es neu.")
             }
             report("Die Kamera startet neu. Einen Moment.")
             Task { [weak self] in

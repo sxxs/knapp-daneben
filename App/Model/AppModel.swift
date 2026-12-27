@@ -53,6 +53,9 @@ final class AppModel {
     private(set) var hint = ""
     private(set) var canTap = false
     private(set) var canRepeat = false
+    private(set) var canGiveUp = false
+    private(set) var match = Match(players: 1)
+    private(set) var mode = Mode.rebuild
     /// Something seems to lie on the table that the app is about to learn, and nobody but the player knows better
     private(set) var asksIfEmpty = false
     private(set) var wantsStore = false
@@ -128,6 +131,7 @@ final class AppModel {
     /// ARKit has begun anew since `lastField` was set
     @ObservationIgnored private var worldLost = false
     @ObservationIgnored private var roundPhase = Phase.rebuild
+    @ObservationIgnored private var roundTitle = ""
     @ObservationIgnored private var toldFacts = false
 
     static var hasCamera: Bool { ARFrameSource.isSupported }
@@ -176,7 +180,7 @@ final class AppModel {
         guard screen == .play, !menuOpen else { return }
         Recorder.shared.note(.tap, "Knopf: Menü", ["phase": .text("\(phase)")])
         // Whoever builds does not look at the screen and has to hear that nothing is measured now
-        let busy = phase == .rebuild || phase == .clearing || wantsStore
+        let busy = phase == .rebuild || phase == .theft || phase == .clearing || wantsStore
         menuOpen = true
         cover()
         if busy { say("Pause.") }
@@ -218,7 +222,14 @@ final class AppModel {
         Recorder.shared.note(.app, "Spiel geht weiter")
         endSample()
         speaker.stop()
-        worker?.goOn(pieces: preferences.pieces.fixed)
+        if !isDemo, preferences.mode != mode || max(preferences.mode == .thief ? 2 : 1, preferences.players) != match.players {
+            interrupted = nil
+            if phase == .corners, corners.kept != nil, let worker, let source { // that round is over, any field will do
+                keepsPattern = false
+                corners.begin(worker: worker, source: source, kind: preferences.kind)
+            }
+        }
+        worker?.goOn(pieces: preferences.pieces.fixed, mode: isDemo ? .rebuild : preferences.mode, players: isDemo ? 1 : preferences.players)
         gate.isOpen = true
         source?.idle(false)
         corners.waits = false
@@ -307,7 +318,8 @@ final class AppModel {
         sound.prepare()
 
         let source: FrameSource = isDemo ? DemoFrameSource(kind: preferences.kind) : ARFrameSource()
-        let worker = RadarWorker(settings: settings, pieces: preferences.pieces.fixed) { [weak self] snapshot, effects in
+        let worker = RadarWorker(settings: settings, pieces: preferences.pieces.fixed,
+                                 mode: isDemo ? .rebuild : preferences.mode, players: isDemo ? 1 : preferences.players) { [weak self] snapshot, effects in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.take(snapshot, effects) } }
         }
         gate.isOpen = true
@@ -433,7 +445,7 @@ final class AppModel {
         speech?.cancel()
         let kept = keepsPattern ? lastField.map { CornerDesk.Kept(field: $0, lost: worldLost) } : nil
         let kind = kept?.field.kind ?? preferences.kind
-        if phase == .clearing || phase == .rebuild { roundPhase = phase }
+        if phase == .clearing || phase == .theft || phase == .rebuild { (roundPhase, roundTitle) = (phase, title) }
         asksForSheet = false
         generation += 1
         (source as? DemoFrameSource)?.kind = kind
@@ -455,7 +467,7 @@ final class AppModel {
         // The words of the next step at once, not only when the worker answers
         if corners.kept != nil, !corners.losesPattern {
             phase = roundPhase
-            title = roundPhase == .rebuild ? "Nachbauen" : "Abräumen"
+            title = roundTitle
             hint = "Das Muster gilt noch."
         } else {
             var next = Game(settings: settings)
@@ -483,8 +495,14 @@ final class AppModel {
         corners.begin(worker: worker, source: source, kind: preferences.kind)
     }
 
+    /// Among several players giving up has consequences, a new pattern has none
+    func giveUp() {
+        speech?.cancel()
+        worker?.giveUp()
+    }
+
     var canLearnAgain: Bool { learnedColors && phase != .corners }
-    var canStartPattern: Bool { phase == .corners ? keepsPattern : phase == .clearing || phase == .rebuild }
+    var canStartPattern: Bool { phase == .corners ? keepsPattern : phase == .clearing || phase == .theft || phase == .rebuild }
 
     /// What became of the last report, nil until the recorder has answered
     private(set) var reported: Recorder.Kept?
@@ -526,6 +544,9 @@ final class AppModel {
         set(\.tracking, new.tracking)
         set(\.canTap, new.canTap)
         set(\.canRepeat, new.canRepeat)
+        set(\.canGiveUp, new.canGiveUp)
+        set(\.match, new.match)
+        set(\.mode, new.mode)
         set(\.asksIfEmpty, new.phase == .empty && new.field?.kind == .table && new.live.map { !$0.raised && !($0.pieces.isEmpty && $0.odd.isEmpty) } ?? false)
         set(\.wantsStore, new.wantsStore)
         set(\.learnedColors, new.learned != nil)
@@ -548,7 +569,7 @@ final class AppModel {
             show(new.live?.pieces.compactMap { p in
                 learned.min { hueGap($0.hue, p.hue) < hueGap($1.hue, p.hue) }.map { .init(color: $0.color, x: p.x, y: p.y) }
             } ?? [], clock)
-        } else if before != .clearing, new.phase == .clearing, let pattern = new.pattern {
+        } else if before != new.phase, new.phase == .clearing || new.phase == .theft, !new.proving, let pattern = new.pattern {
             show(pattern.compactMap { p in p.color.map { .init(color: $0, x: p.x, y: p.y) } }, clock)
         } else if new.phase == .rebuild || new.wantsStore, marks != nil {
             marks = nil // from here on they would give the pattern away
