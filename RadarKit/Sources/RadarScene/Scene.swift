@@ -104,7 +104,8 @@ public struct SceneCamera: Equatable, Sendable {
     public var pose: CameraPose {
         let c = frame
         func world(_ v: V) -> [Double] { [v.x, v.z, -v.y] }
-        let columns = world(c.right) + [0] + world(-c.down) + [0] + world(-c.fwd) + [0] + world(c.pos / 100) + [1]
+        var columns: [Double] = []
+        for (v, w) in [(c.right, 0.0), (-c.down, 0.0), (-c.fwd, 0.0), (c.pos / 100, 1.0)] { columns += world(v) + [w] }
         return CameraPose(width: width, height: tall, fx: c.f, fy: c.fy, cx: c.cx - 0.5, cy: c.cy - 0.5, transform: columns)
     }
 }

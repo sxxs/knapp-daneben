@@ -51,11 +51,23 @@ func inScene(_ sheet: Sheet, _ x: Double, _ y: Double) -> Vec3 {
     return Vec3(100 * p.x, -100 * p.z, 100 * p.y)
 }
 
+/// Camera to world column by column: three axes and the place of the lens, m
+func matrix(_ x: [Double], _ y: [Double], _ z: [Double], at place: [Double]) -> [Double] {
+    var m: [Double] = x
+    m.append(0); m += y
+    m.append(0); m += z
+    m.append(0); m += place
+    m.append(1)
+    return m
+}
+
 /// The sheet as it seems to lie when the tracking is off: shifted by cm along its axes, up, and turned around its middle
 func shifted(_ s: Sheet, _ x: Double, _ y: Double, up: Double = 0, turn: Double = 0) -> Sheet {
-    let r = V(s.right), b = V(s.back), u = V(s.up), m = V(s.origin) + s.size.width / 200 * r + s.size.depth / 200 * b
-    let r2 = cos(turn) * r + sin(turn) * b, b2 = cos(turn) * b - sin(turn) * r
-    let o = m - s.size.width / 200 * r2 - s.size.depth / 200 * b2 + (x * r + y * b + up * u) / 100
+    let r = V(s.right), b = V(s.back), u = V(s.up)
+    let m: V = V(s.origin) + s.size.width / 200 * r + s.size.depth / 200 * b
+    let r2: V = cos(turn) * r + sin(turn) * b, b2: V = cos(turn) * b - sin(turn) * r
+    let move: V = (x * r + y * b + up * u) / 100, half: V = s.size.width / 200 * r2 + s.size.depth / 200 * b2
+    let o: V = m - half + move
     return Sheet(size: s.size, origin: Vec3(o), right: Vec3(r2), back: Vec3(b2), up: s.up)
 }
 

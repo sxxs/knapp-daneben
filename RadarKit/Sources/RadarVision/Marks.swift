@@ -64,8 +64,10 @@ public func findMarks(_ image: PixelImage, camera: CameraPose, plane: TablePlane
         let bare = seen.bare(b)
         guard bare >= Search.bare else { return nil }
         // What seems to stand far away may as well be something behind the table
-        let away = 50 / max(50, ((p.x - cam.x) * (p.x - cam.x) + (p.y - cam.y) * (p.y - cam.y)).squareRoot())
-        let score = min(1, b.strength / 15) * bare * min(1, b.area / 1.2) * away * away * away
+        let dx = p.x - cam.x, dy = p.y - cam.y
+        let away: Double = 50 / max(50, (dx * dx + dy * dy).squareRoot())
+        let paint: Double = min(1, b.strength / 15), size: Double = min(1, b.area / 1.2)
+        let score: Double = paint * bare * size * away * away * away
         return (MarkSeen(foot: at, color: paintName(p.hue), hue: p.hue, saturation: p.saturation, width: p.width, height: p.height, score: score), Vec2(p.x, p.y))
     }
     found.sort { $0.mark.score > $1.mark.score }
@@ -78,12 +80,18 @@ public func findMarks(_ image: PixelImage, camera: CameraPose, plane: TablePlane
         let pick = [a, b, c, d], p = pick.map { found[$0].at }
         guard let order = ring(p) else { continue }
         let q = order.map { p[$0] }
-        let area = abs((0..<4).reduce(0) { $0 + q[$1].x * q[($1 + 1) % 4].y - q[($1 + 1) % 4].x * q[$1].y } / 2)
+        var twice = 0.0
+        for i in 0..<4 {
+            let a = q[i], b = q[(i + 1) % 4]
+            twice += a.x * b.y - b.x * a.y
+        }
+        let area = abs(twice / 2)
         let colors = Set(pick.map { found[$0].mark.color }).count
         // Whatever else stands there should stand inside
         let shape = Outline(q.reversed()) // `ring` counts the other way round where y points away
-        let value = pick.reduce(0) { $0 + found[$1].mark.score } + 0.35 * Double(colors) + 0.15 * min(1, area / Search.usual)
-            + found.indices.reduce(0) { $0 + (!pick.contains($1) && shape.inner(found[$1].at.x, found[$1].at.y) > 0 ? 0.5 * found[$1].mark.score : 0) }
+        var value: Double = 0.35 * Double(colors) + 0.15 * min(1, area / Search.usual)
+        for i in pick { value += found[i].mark.score }
+        for i in found.indices where !pick.contains(i) && shape.inner(found[i].at.x, found[i].at.y) > 0 { value += 0.5 * found[i].mark.score }
         if value > best.value { best = (pick, value) }
     } } } }
     let rest = found.indices.filter { !best.pick.contains($0) }

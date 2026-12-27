@@ -89,7 +89,7 @@ final class FieldTests: XCTestCase {
             let right = [1.0, 0, 0], up = [0, 0, -1.0], eye = [0, 1.0, 0]
             func minus(_ v: [Double]) -> [Double] { v.map { -$0 } }
             let (sx, sy) = [(right, up), (minus(up), right), (minus(right), minus(up)), (up, minus(right))][turns]
-            let pose = CameraPose(width: 960, height: 720, fx: 700, fy: 706, cx: 488, cy: 351, transform: sx + [0] + sy + [0] + eye + [0] + [0.21, 0.42, -0.07, 1])
+            let pose = CameraPose(width: 960, height: 720, fx: 700, fy: 706, cx: 488, cy: 351, transform: matrix(sx, sy, eye, at: [0.21, 0.42, -0.07]))
             let view = SheetView(sheet: trueSheet(.landscape), camera: pose), k = try q.map { try XCTUnwrap(view.toImage($0.x, $0.y)) }
             let f = try placeField(corners: [k[2], k[0], k[3], k[1]], kind: .table, camera: pose, plane: truePlane, quarterTurns: turns).get()
             for (a, b) in zip(f.outline, q) { let p = inScene(f.sheet, a.x, a.y); XCTAssertLessThan(distance(Vec2(p.x, p.y), b), 1e-6, "turned \(turns)") }

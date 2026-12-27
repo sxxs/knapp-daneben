@@ -75,10 +75,11 @@ private struct Paper {
             let old = cells
             for k in old.indices where old[k] == nil {
                 let x = k % cols, y = k / cols
-                let near = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)].compactMap { a, b in
-                    a >= 0 && b >= 0 && a < cols && b < rows ? old[b * cols + a] : nil
+                var sum = V.zero, count = 0.0
+                for (a, b) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] where a >= 0 && b >= 0 && a < cols && b < rows {
+                    if let near = old[b * cols + a] { sum += near; count += 1 }
                 }
-                if !near.isEmpty { cells[k] = near.reduce(.zero, +) / Double(near.count) }
+                if count > 0 { cells[k] = sum / count }
             }
         }
         grid = cells.map { $0! }

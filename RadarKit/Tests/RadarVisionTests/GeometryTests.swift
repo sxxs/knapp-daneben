@@ -8,7 +8,7 @@ final class GeometryTests: XCTestCase {
     /// 50 cm above the table, straight down, above the point (10, 10) of the sheet; f = 800 px, so 1 cm is 16 px
     private func above(right: [Double], up: [Double]) -> SheetView {
         let pose = CameraPose(width: 960, height: 720, fx: 800, fy: 800, cx: 479.5, cy: 359.5,
-                              transform: right + [0] + up + [0] + [0, 1, 0, 0] + [0.1, 0.5, -0.1, 1])
+                              transform: matrix(right, up, [0, 1, 0], at: [0.1, 0.5, -0.1]))
         return SheetView(sheet: trueSheet(.landscape), camera: pose)
     }
 
@@ -133,7 +133,7 @@ final class PlacementTests: XCTestCase {
             func minus(_ v: [Double]) -> [Double] { v.map { -$0 } }
             // The sensor lies turned in the phone; so many clockwise quarter turns bring its picture upright
             let (sx, sy) = [(right, up), (minus(up), right), (minus(right), minus(up)), (up, minus(right))][turns]
-            let pose = CameraPose(width: 960, height: 720, fx: 700, fy: 706, cx: 488, cy: 351, transform: sx + [0] + sy + [0] + eye + [0] + [x / 100, 0.42, -y / 100, 1])
+            let pose = CameraPose(width: 960, height: 720, fx: 700, fy: 706, cx: 488, cy: 351, transform: matrix(sx, sy, eye, at: [x / 100, 0.42, -y / 100]))
             let k = try SheetView(sheet: trueSheet(.landscape), camera: pose).corners.map { try XCTUnwrap($0) }
             same(try placeSheet(corners: [k[2], k[0], k[3], k[1]], camera: pose, size: nil, quarterTurns: turns).get().sheet, trueSheet(.landscape))
             XCTAssertEqual(try placeSheet(corners: k, camera: pose, size: .portrait, quarterTurns: turns).get().sheet.size, .portrait)

@@ -118,11 +118,13 @@ private struct Pose {
             }
             var better = false
             while !better && damping < 1e6 {
-                let rows = (0..<6).map { a -> [Double] in
-                    (0..<6).map { b in
-                        let s = (0..<8).reduce(0) { $0 + J[$1][a] * J[$1][b] }
-                        return a == b ? s * (1 + damping) : s
-                    } + [-(0..<8).reduce(0) { $0 + J[$1][a] * r[$1] }]
+                var rows = [[Double]](repeating: [Double](repeating: 0, count: 7), count: 6)
+                for a in 0..<6 {
+                    for i in 0..<8 {
+                        for b in 0..<6 { rows[a][b] += J[i][a] * J[i][b] }
+                        rows[a][6] -= J[i][a] * r[i]
+                    }
+                    rows[a][a] *= 1 + damping
                 }
                 guard let step = solve(rows) else { damping *= 10; continue }
                 let next = moved(step)
