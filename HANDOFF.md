@@ -56,7 +56,7 @@ Nicht brauchbar war `VNDetectDocumentSegmentationRequest`: Es versagt bei gedreh
 
 ## Was geprüft ist
 
-- `swift test` in `RadarKit`: 233 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `WUERFELRADAR_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
+- `swift test` in `RadarKit`: 236 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `WUERFELRADAR_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
 - Positionsfehler über 60 Aufbauten mit je drei Teilen: Median 0,18 cm, höchstens 0,88 cm bei Eckfehlern bis 3 px. Mit nachgezogenen Kanten 0,15 und 0,40 cm. Die Web-Fassung lag bei etwa 0,2 und 1,1 cm
 - Dunkles, lackiertes Holz (zwei Nussbaumtöne und Kirsche, je bei Tag, abends und bei tiefer Sonne, berechnet): Ecken und Teile höchstens 0,3 cm daneben. Vorher waren es bis zu 6 cm an den Ecken, weil das Spiegelbild vor dem Fuß mitzählte
 - Grenzen in den berechneten Bildern: Blassgelb auf hellem Holz und überbelichtetes Blassgelb am Abend übersieht die App oft (15 von 72 auf Teak). Ein Würfel, der auf der Blicklinie bis etwa 2,5 cm vor einem gleichfarbigen Hütchen oder Würfel an der Ecke liegt, gilt manchmal als dieses
@@ -76,6 +76,12 @@ Aus Version 0.2, seither nicht wiederholt:
 Bis auf das eine Foto sind alle Bilder berechnet. Holzmaserung und eine Spiegelung sind nachgebildet, Mischlicht und Verzeichnung nicht. Ein Teil hat einen Bildhauptpunkt neben der Mitte und fx ungleich fy, wie echte Kameras. Seit 0.4.0 baut `RadarKit` auch unter Linux.
 
 ## Prüfliste fürs Gerät
+
+Neu in 0.8.0. Die Stimme spricht Bairisch, 989 Aufnahmen. Whisper hat sie gegengelesen, angehört sind nur einzelne Proben:
+
+- [ ] Klingt ein Wort falsch? Dann in `Bavarian.swift` anders schreiben und mit `sprechen.py --neu` neu aufnehmen
+- [ ] Versteht auch jemand die Ansagen, der kein Bairisch kann?
+- [ ] „Huilf ma“ und „Hilf mir“: Hört die App das als „Hilfe“?
 
 Neu in 0.7.0. Zwei Partien mit 0.6.0, Nachrechnung mit 0.7.0: In allen 38 Bildern mit bekanntem Inhalt stimmen Zahl und Farbe der Teile, mit 0.6.0 waren es 27. Für Ecken in Weiß und Schwarz gibt es noch kein echtes Bild:
 

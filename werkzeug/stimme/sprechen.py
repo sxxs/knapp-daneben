@@ -1,4 +1,4 @@
-"""Makes the recordings in App/Stimme: every sentence of Phrases.all, spoken by Qwen3-TTS and read back by Whisper.
+"""Makes the recordings in App/Stimme: every sentence of Bavarian.recordings, spoken by Qwen3-TTS and read back by Whisper.
 
     <studio>/venvs/mlx/bin/python werkzeug/stimme/sprechen.py <studio> [--neu Teil-des-Namens]
 
@@ -14,7 +14,9 @@ import soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLIPS = os.path.normpath(os.path.join(HERE, '../../App/Stimme'))
-SEEDS = [42, 7, 101, 5, 2024, 11, 77, 303]
+SEEDS = [42, 7, 101, 5, 2024, 11]
+# Whisper writes German, so Bavarian never comes back letter by letter
+FINE = 0.15
 
 ONES = 'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
 TENS = ' . zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig'.split(' ')[1:]
@@ -31,6 +33,21 @@ def letters(text):
     """What is left to compare: Whisper writes 17 or siebzehn as it likes"""
     text = re.sub(r'\d+', lambda m: ' ' + number(int(m.group())) + ' ', text.lower())
     return re.sub(r'[^a-zäöü]', '', re.sub(r'\bcm\b', 'zentimeter', text).replace('ß', 'ss'))
+
+
+def sounds(text):
+    """What Bavarian and the German that Whisper makes of it have in common"""
+    text = re.sub(r'\d+', lambda m: ' ' + number(int(m.group())) + ' ', text.lower())
+    for said, meant in [(r'\bzwoa?\b', 'zwei'), (r'\b(oa|oans?|oam|oana|a|eins?|eine[mnrs]?)\b', 'ein'), (r'\b(ned|net)\b', 'nicht'), (r'\b(des|dass?)\b', 'das'),
+                        (r'\b(da|der|dar)\b', 'der'), (r'\b(is|ist)\b', 'ist'), (r'\b(oi|eu)s\b', 'alles'), (r'\bwos\b', 'was'), (r'\b(i|ich)\b', 'ich'), (r'weida', 'weiter'), (r'\b(augn|aung)\b', 'augen'), (r'\b(sog|sag)', 'sag'), (r'\bkonn', 'kann')]:
+        text = re.sub(said, meant, text)
+    return letters(text).replace('e', '').translate(str.maketrans('tzpk', 'dsbg'))
+
+
+def facts(text):
+    """Numbers and colours in their order: a dialect may blur everything else"""
+    text = re.sub(r'\bzwoa?\b', 'zwei', re.sub(r'\d+', lambda m: ' ' + number(int(m.group())) + ' ', text.lower()))
+    return re.findall(r'zwei|drei|vier|fünf|sech|sieb|acht|neun|zehn|zig|rot|gelb|grün|blau|weiß|schwarz|link|recht|vorder|hinter', text)
 
 
 def distance(a, b):
@@ -59,8 +76,9 @@ def tidy(a, sr):
 def main():
     args = argparse.ArgumentParser()
     args.add_argument('studio')
-    args.add_argument('--stimme', default='finte')
+    args.add_argument('--stimme', default='rentier')
     args.add_argument('--neu', help='make the recordings with this in their name again')
+    args.add_argument('--versuch', type=int, help='take this attempt, whatever Whisper makes of it: somebody has listened to it')
     args = args.parse_args()
     list_ = subprocess.run(['swift', 'run', '--package-path', HERE, 'saetze'], check=True, stdout=subprocess.PIPE).stdout
     lines = {l['name']: l['text'] for l in json.loads(list_)}
@@ -81,9 +99,9 @@ def main():
     doubtful = []
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'take.wav')
-        for i, (name, text) in enumerate(todo.items(), 1):
+        for i, (name, text) in enumerate(reversed(todo.items()), 1):
             best = None
-            for seed in SEEDS:
+            for seed in SEEDS[args.versuch - 1:args.versuch] if args.versuch else SEEDS:
                 mx.random.seed(seed)
                 parts, sr = [], voice.sample_rate
                 for r in voice.generate(text=text, ref_audio=os.path.join(refs, args.stimme + '.wav'), ref_text=ref_text, lang_code='german', verbose=False):
@@ -93,16 +111,16 @@ def main():
                 take = tidy(np.concatenate(parts), sr)
                 sf.write(wav, take, sr, subtype='FLOAT')
                 heard = ears.generate(wav, language='de', temperature=0.0, condition_on_previous_text=False, verbose=False).text.strip()
-                wrong = distance(letters(text), letters(heard)) / len(letters(text))
+                wrong = distance(sounds(text), sounds(heard)) / len(sounds(text)) + (0 if facts(text) == facts(heard) else 0.5)
                 # Breath, noise or a second try behind the text is not in what Whisper writes
                 if not 7 < len(letters(text)) / (len(take) / sr - 0.18) < 24: wrong += 0.5
                 if best is None or wrong < best[0]: best = (wrong, seed, heard, take)
-                if wrong == 0: break
+                if wrong <= FINE: break
             wrong, seed, heard, take = best
             sf.write(wav, take, sr, subtype='FLOAT')
             subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-af', 'alimiter=limit=0.84:level=false', '-ac', '1', '-ar', '24000',
                             '-map_metadata', '-1', '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', os.path.join(CLIPS, name + '.m4a')], check=True)
-            if wrong: doubtful.append((round(wrong, 2), text, heard))
+            if wrong > FINE: doubtful.append((round(wrong, 2), text, heard))
             print(f'{i}/{len(todo)} {round(len(take) / sr, 1)} s, Versuch {SEEDS.index(seed) + 1}, Abweichung {round(wrong, 2)}: {text}', flush=True)
     print(f'{len(doubtful)} zum Nachhören:')
     for d in sorted(doubtful, reverse=True): print(*d, sep=' | ')

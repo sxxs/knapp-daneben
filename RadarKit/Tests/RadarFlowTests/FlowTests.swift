@@ -29,7 +29,7 @@ final class FlowTests: XCTestCase {
         let table = Table { _ in Self.leaning }
         table.reachRebuild(pattern)
         assertStored(table, pattern, within: 0.5)
-        XCTAssertEqual(table.words, ["Gemerkt: ein rotes, ein gelbes, ein blaues."])
+        XCTAssertEqual(table.words, ["Gemerkt: ein rotes, ein gelbes, ein blaues.", "Weißt du noch alles?"])
         table.change(good)
         assertWon(table, table.check())
         assertPlaces(table.game.verdict?.items.map { ($0.color, Vec2($0.x, $0.y)) } ?? [], good, within: 0.5)

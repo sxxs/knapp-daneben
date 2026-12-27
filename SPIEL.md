@@ -1,6 +1,6 @@
 # Knapp daneben: Spielregeln und Entscheidungen
 
-Stand: Version 0.7.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+Stand: Version 0.8.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
 
 ## Gebaut
 
@@ -14,7 +14,7 @@ Stand: Version 0.7.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 
 ### Finger weg!
 
-- 2 bis 4 Spieler. Alle legen zusammen mindestens drei Teile. Tippen, Augen zu, der Dieb verschiebt genau ein Teil, mindestens Toleranz + 1,5 cm weit. Die App sagt „Augen auf!“, wenn sie genau eine Änderung sieht.
+- 2 bis 4 Spieler. Alle legen zusammen mindestens drei Teile. Tippen, Augen zu, der Dieb verschiebt genau ein Teil, mindestens Toleranz + 1,5 cm weit. Zu zweit nennt die App den, der wegschauen muss. Sie sagt „Augen auf!“, zu zweit „Du kannst wieder herschauen“, wenn sie genau eine Änderung sieht.
 - Wegnehmen, Dazulegen, Austauschen, zwei Teile und zu kleine Verschiebungen lehnt sie ab. Gestreifte Teile (bis 2 cm) zählen nicht.
 - Die anderen schieben das Teil zurück. Ein berührtes Teil klingt wie beim Nachbauen. Lag es richtig, ist das ein Fehlgriff.
 - Punkte für den Dieb: 1 je Fehlgriff, höchstens 2, und 3 fürs Aufgeben. Beim Aufgeben nennt die App die Farbe.
@@ -31,8 +31,9 @@ Stand: Version 0.7.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 ### Stimme und Sprachbefehle
 
 - Alle Ansagen sind vorab mit Qwen3-TTS gesprochen und liegen als ganze Sätze in `App/Stimme`. Eine Ansage besteht aus einem oder mehreren davon. Fehlt einer, spricht die Stimme des iPhones die ganze Ansage: Zwei Stimmen in einer Ansage klängen nach zwei Personen. Das betrifft nur eine von Hand eingestellte Genauigkeit.
+- **Die Stimme spricht Bairisch**, Bildschirm und Protokoll bleiben hochdeutsch. Wie ein Satz klingt, steht in `Bavarian.swift`. Für Sätze mit Ausrufen wie „Oh mei!“, „Geh weida!“ oder „Wos is des jetz?“ gibt es oft zwei oder drei Fassungen, die App wählt zufällig. Rufe nennt die Stimme immer so, wie man sie sagen soll.
 - „Gemerkt“ zählt bis fünf Teile die Farben auf, darüber nennt es nur die Zahl. Sekunden sagt die App bis 60 genau, danach „über zwei Minuten“.
-- Rufe: „Merken“, „Neues Muster“, „Noch mal“ und „Hilfe“. „Hilfe“ nennt die Rufe, die gerade gehen. Die App reagiert etwa zwei Sekunden nach dem Ruf. Die Sprache des iPhones ist egal, Deutsch muss nur auf dem Gerät sein.
+- Rufe: „Merken“, „Neues Muster“, „Noch mal“ und „Hilfe“. „Hilfe“ (auch „Hilf mir“ und „Huilf ma“) nennt die Rufe, die gerade gehen. Die App reagiert etwa zwei Sekunden nach dem Ruf. Die Sprache des iPhones ist egal, Deutsch muss nur auf dem Gerät sein.
 - **Die Stimme erklärt die Rufe selbst**, jeden einmal je Spiel und erst, wenn er etwas bewirkt. Sie tut das nur, wenn Sprachbefehle und Ansagen eingeschaltet sind. Im Bild steht neben dem Mikrofon, was man sagen kann.
 
 ## Als Nächstes, in dieser Reihenfolge

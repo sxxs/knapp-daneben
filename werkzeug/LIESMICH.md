@@ -110,6 +110,8 @@ Neue Felder dürfen dazukommen: Fehlende Einstellungen gelten beim Lesen als Sta
 <Studio>/venvs/mlx/bin/python werkzeug/stimme/sprechen.py <Studio> --neu pause  # eine noch einmal
 ```
 
-`<Studio>` ist der Ordner `stimmen-studio` im Repo `flipschach` mit Modellen, Python und Stimmproben. Das Skript liest dort nur. Es holt die Sätze aus `Phrases.all`, lässt Qwen3-TTS sprechen und Whisper zurückhören, versucht es bei Abweichungen erneut und nennt am Ende, was man nachhören sollte. Aufnahmen, die niemand mehr braucht, löscht es. Die Stimme heißt dort `finte` und ist erfunden. Für eine andere alle Aufnahmen löschen und `--stimme` angeben.
+`<Studio>` ist der Ordner `stimmen-studio` im Repo `flipschach` mit Modellen, Python und Stimmproben. Das Skript liest dort nur. Es holt die Sätze aus `Bavarian.recordings`, lässt Qwen3-TTS sprechen und Whisper zurückhören, versucht es bei Abweichungen erneut und nennt am Ende, was man nachhören sollte. Aufnahmen, die niemand mehr braucht, löscht es. Die Stimme heißt dort `rentier` und ist erfunden. „ia“ spricht sie falsch („schi-abt“), darum kommen solche Wörter nicht vor. Whisper schreibt Hochdeutsch, deshalb vergleicht das Skript nur ungefähr. Zahlen und Farben müssen genau stimmen. Für eine andere alle Aufnahmen löschen und `--stimme` angeben.
+
+Klingt für dich ein Versuch besser als der, den Whisper gewählt hat: `--neu <Name> --versuch 1`.
 
 `icon.swift` zeichnet das App-Icon.

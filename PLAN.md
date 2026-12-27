@@ -63,7 +63,7 @@ Nicht dabei: Einspruch, Schwierigkeitsstufen, weitere Spielmodi, gedruckte Marke
   - `RadarLog`: Zeilen und Dateien eines Protokolls, `replay()` rechnet ein aufgezeichnetes Bild noch einmal
   - `RadarScene`: Raytracer für Tests und Demo. Er hat eigene Kameramathematik und importiert `RadarVision` nie, sonst macht er deren Fehler mit
   - `Tests/RadarFlowTests`: ganze Runden vom Raytracer bis zum Urteil
-- `App/`: dünne Schicht aus SwiftUI, ARKit, Vision und AVFoundation. Was sich ohne Gerät prüfen lässt, gehört nach `RadarKit`. `App/Stimme` enthält die Aufnahmen, eine je Satz. Ein neuer oder geänderter Satz gehört in `Phrases.all` und braucht eine Aufnahme, sonst schlägt ein Test fehl.
+- `App/`: dünne Schicht aus SwiftUI, ARKit, Vision und AVFoundation. Was sich ohne Gerät prüfen lässt, gehört nach `RadarKit`. `App/Stimme` enthält die Aufnahmen, eine je Fassung eines Satzes. Ein neuer oder geänderter Satz gehört in `Phrases.all`, seine bairische Fassung in `Bavarian`, und jede Fassung braucht eine Aufnahme, sonst schlägt ein Test fehl.
   - `Camera`: ARKit-Sitzung, Kopien von Bild und Tiefe, Tischfläche zu jedem Bild, Ecken des Papiers, Belichtung festhalten
   - `Model`: `RadarWorker` rechnet auf eigener Warteschlange, `AppModel` gibt das Ergebnis an die Ansichten. `CornerDesk` ist der Schritt mit den Ecken, `Preferences` hält, was der Spieler eingestellt hat
   - `Log`: `Witness` beobachtet das Spiel, `Recorder` schreibt auf eigenen Warteschlangen

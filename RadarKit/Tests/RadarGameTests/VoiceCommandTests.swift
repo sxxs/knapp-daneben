@@ -19,7 +19,7 @@ final class VoiceCommandTests: XCTestCase {
         let all: [VoiceCommand: [String]] = [
             .remember: ["merken", "Merken!", "bitte merken", "Merken bitte", "okay, jetzt merken", "Merk dir das", "merke dir das", "Merk’s dir", "Merk's dir", "Muster merken", "Das Muster merken"],
             .again: ["noch mal", "Nochmal", "Noch einmal", "nochmal bitte", "Noch mal hören", "Noch mal ho\u{308}ren", "bitte noch einmal abspielen", "wiederholen"],
-            .help: ["Hilfe", "Hilfe bitte", "Was kann ich sagen?"],
+            .help: ["Hilfe", "Hilfe bitte", "Hilf mir!", "Huilf ma", "Huif ma bitte", "Was kann ich sagen?"],
             .newPattern: ["Neues Muster", "neues muster bitte", "So, neues Muster!", "Neues Muster legen"],
         ]
         for (wanted, texts) in all {

@@ -84,13 +84,13 @@ public enum Phrases {
             s.append("Verschoben war \(info.wording(1)) Teil.")
         }
         for p in players {
-            s += ["\(p) gibt auf.", "Jetzt muss \(p) das Muster selbst nachbauen.", "\(p) kann das eigene Muster nicht.", "\(p) verschiebt ein Teil.",
-                  "Ein Punkt für \(p).", "Zwei Punkte für \(p).", "Drei Punkte für \(p)."]
+            s += ["\(p) gibt auf.", "Jetzt muss \(p) das Muster selbst nachbauen.", "\(p) kann das eigene Muster nicht.", "\(p) verschiebt ein Teil.",                  "Ein Punkt für \(p).", "Zwei Punkte für \(p).", "Drei Punkte für \(p)."]
         }
+        s += players.prefix(2).map { "\($0) muss jetzt wegschauen." }
         s += (1...60).map(found(after:)) + (1...10).map { found(after: $0 * 60 + 1) } + (0...10).map(grips) + [5.5, 4, 3].map(least)
         s += (2...8).map { "Ich sehe \(numberWord($0)) verschobene Teile." }
         s += ["Das Feld ist anders als vorher.", "Das Blatt liegt anders herum als vorher.", "Das Blatt hat eine andere Größe als vorher.",
-              "Das alte Muster gilt nicht mehr.", "Augen zu!", "Augen auf!", "Ein Teil liegt falsch.", "Nicht gefunden.", "Selbst gekonnt.",
+              "Das alte Muster gilt nicht mehr.", "Augen zu!", "Augen auf!", "Jetzt sind wir so weit.", "Du kannst wieder herschauen.", "Weißt du noch alles?", "Ein Teil liegt falsch.", "Nicht gefunden.", "Selbst gekonnt.",
               "Alles richtig!", "Das lag richtig.", "Die lagen richtig.", "Das ist ja peinlich leicht.", "Leg mindestens zwei Teile.",
               "Alles liegt auf einem Haufen.", "Zwei Teile liegen fast aufeinander.", "Rück sie auseinander.", "Das Muster hatten wir gerade.",
               "Dafür brauche ich mindestens drei Teile.", "Das Blatt oder das iPhone ist verrutscht.", "Richte das Blatt neu aus.",

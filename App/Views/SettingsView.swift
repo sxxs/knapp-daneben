@@ -67,7 +67,7 @@ struct SettingsView: View {
                     .accessibilityValue("\(Int((preferences.volume * 100).rounded())) Prozent")
                     SampleButton(model: model)
                 }
-                SwitchRow(title: "Ansagen", line: "„Gemerkt: zwei rote“ und „Grün fehlt“. Die Stimme ist künstlich und in der App enthalten.", isOn: $preferences.speaks)
+                SwitchRow(title: "Ansagen", line: "„Gemerkt: zwei rote“ und „Grün fehlt“. Die Stimme ist künstlich, spricht Bairisch und liegt in der App.", isOn: $preferences.speaks)
                 SwitchRow(title: "Suchstrahl", line: "Kreist über dem Feld, während die App misst.", isOn: $preferences.showsSweep)
                 Hairline()
                 SwitchRow(title: "Belichtung festhalten", line: "Sobald das leere Feld gelernt ist, ändert die Kamera Helligkeit und Farbton nicht mehr.", isOn: $preferences.holdsLook)

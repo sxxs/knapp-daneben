@@ -39,9 +39,22 @@ final class PhrasesTests: XCTestCase {
     func testEverySentenceHasARecording() throws {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../App/Stimme").standardized
         let there = Set(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".m4a") })
-        let wanted = Set(Phrases.all.map { Phrases.clip($0) + ".m4a" })
+        let wanted = Set(Bavarian.recordings.map { $0.name + ".m4a" })
         XCTAssertEqual(wanted.subtracting(there).sorted(), [], "make them with werkzeug/stimme/sprechen.py")
         XCTAssertEqual(there.subtracting(wanted).sorted(), [], "nobody says these any more")
+    }
+
+    func testBavarian() {
+        XCTAssertEqual(Bavarian.spoken("Gemerkt: ein rotes, zwei weiße."), ["Gmerkt: a rots, zwoa weiße."])
+        XCTAssertEqual(Bavarian.spoken("Spieler 2 verschiebt ein Teil."), ["Da Spieler zwoa bewegt a Teil."])
+        XCTAssertEqual(Bavarian.spoken("Spieler 2 muss jetzt wegschauen."), ["Spieler zwoa: jetz wegschaun!"])
+        XCTAssertEqual(Bavarian.spoken("Ein Punkt für Spieler 1."), ["Oah Punkt fürn Spieler oans."])
+        XCTAssertEqual(Bavarian.spoken("Das linke rote Teil: weiter nach links."), ["Des linke rote Teil: weida nach links."])
+        XCTAssertEqual(Bavarian.spoken("Du kannst sagen: Noch mal oder Neues Muster."), ["Du konnst sogn: Noch mal oder Neues Muster."], "commands stay")
+        XCTAssertEqual(Set(Bavarian.recordings.map(\.name)).count, Bavarian.recordings.count, "two wordings share a recording")
+        for (name, text) in Bavarian.recordings {
+            for split in ["ia", "ea"] { XCTAssertFalse(text.lowercased().contains(split), "the voice splits this: \(name): \(text)") }
+        }
     }
 
     func testCoach() {

@@ -179,6 +179,20 @@ final class ModeTests: GameTable {
 
     @discardableResult private func steal(_ pieces: [Piece]) -> [Effect] { change(pieces); return run(2) }
 
+    /// Between two everybody knows who is meant
+    func testTwoPlayersAreToldWhoLooksAway() {
+        begin(.thief, 2)
+        XCTAssertEqual(spoken(store(crowd)), ["Gemerkt: zwei rote, ein gelbes, ein blaues. Spieler 2 muss jetzt wegschauen. Spieler 1 verschiebt ein Teil."])
+        XCTAssertEqual(spoken(steal(put(crowd, 2, 14, 12))), ["Jetzt sind wir so weit. Du kannst wieder herschauen. Ein Teil liegt falsch."])
+    }
+
+    func testRebuildBeginsWithAQuestion() {
+        begin(.rebuild, 2)
+        store(far)
+        XCTAssertEqual(spoken(change([]) + run(2)), ["Weißt du noch alles?"])
+        XCTAssertEqual(game.phase, .rebuild)
+    }
+
     func testThiefIsFound() {
         begin(.thief, 3)
         let e = store(crowd)

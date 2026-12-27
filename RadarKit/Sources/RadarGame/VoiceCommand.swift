@@ -35,7 +35,8 @@ public enum VoiceCommand: String, CaseIterable, Sendable {
         case .newPattern: ["neuesmuster", "neuesmusterlegen"]
         case .again: ["nochmal", "nocheinmal", "nochmalhören", "nocheinmalhören", "nochmalabspielen", "nocheinmalabspielen", "nochmalpiepen", "nocheinmalpiepen",
                       "nochmalprüfen", "nocheinmalprüfen", "wiederholen", "wiederholung"]
-        case .help: ["hilfe", "waskannichsagen", "wasdarfichsagen", "waskannmansagen", "wasdarfmansagen"]
+        // "Huilf ma" is Bavarian, and recognisers write it as they like
+        case .help: ["hilfe", "hilfmir", "hilfma", "huilfma", "huifma", "waskannichsagen", "wasdarfichsagen", "waskannmansagen", "wasdarfmansagen"]
         }
     }
 

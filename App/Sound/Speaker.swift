@@ -49,7 +49,10 @@ final class Speaker {
     private static func recordings(_ text: String) -> [AVAudioPlayer]? {
         let sentences = Phrases.sentences(text)
         let players = sentences.compactMap { sentence in
-            Bundle.main.url(forResource: Phrases.clip(sentence), withExtension: "m4a").flatMap { try? AVAudioPlayer(contentsOf: $0) }
+            // Any of its wordings will do
+            Bavarian.spoken(sentence).indices.shuffled().lazy.compactMap {
+                Bundle.main.url(forResource: Bavarian.clip(sentence, $0), withExtension: "m4a").flatMap { try? AVAudioPlayer(contentsOf: $0) }
+            }.first
         }
         return players.isEmpty || players.count < sentences.count ? nil : players
     }

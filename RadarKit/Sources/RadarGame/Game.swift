@@ -441,7 +441,9 @@ public struct Game: Sendable {
                 if crooked, steals { return refuse(slipped, now) }
                 go(steals ? .theft : .clearing, now, crooked ? "\(text) Achtung: \(slipped) Dann leg das Muster noch einmal." : text)
                 changed = false // the pattern may lie there as long as the players like
-                let shut = steals ? " Augen zu! \(Match.name(match.turn)) verschiebt ein Teil." : ""
+                // Between two it is clear who has to look away
+                let away = match.players == 2 ? "\(Match.name(match.next)) muss jetzt wegschauen." : "Augen zu!"
+                let shut = steals ? " \(away) \(Match.name(match.turn)) verschiebt ein Teil." : ""
                 return [.speak(Phrases.remembered(pieces) + shut), .log("Runde \(round): \(text) \(describe(pieces)). \(driftText(storedDrift))")]
             }
 
@@ -451,7 +453,7 @@ public struct Game: Sendable {
                 let drift = eyes.drift()
                 if moved(storedDrift, drift) { return doubt(slipped, still, now, edgeText(drift)) }
                 go(.rebuild, now)
-                return [play(.tick, now)]
+                return [play(.tick, now), .speak("Weißt du noch alles?")]
             case .success(let pieces) where changed && pieces.count < pattern?.count ?? 0:
                 return miscounted("Ich sehe noch \(count(pieces.count)).", still, eyes, now)
             case .failure(let why) where changed:
@@ -482,7 +484,7 @@ public struct Game: Sendable {
                 heard = []
                 go(.rebuild, now, "Augen auf!")
                 changed = false
-                return [play(.tick, now), .speak("Augen auf! Ein Teil liegt falsch."),
+                return [play(.tick, now), .speak("\(match.players == 2 ? "Jetzt sind wir so weit. Du kannst wieder herschauen." : "Augen auf!") Ein Teil liegt falsch."),
                         .log("Verschoben: \(one.piece.color.map { ColorInfo.of($0).name } ?? "?") um \(decimal(one.distance)) cm. \(describe(pieces)). \(edgeText(drift))")]
             }
 
