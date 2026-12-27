@@ -76,10 +76,10 @@ Bis auf das eine Foto sind alle Bilder berechnet. Holzmaserung und eine Spiegelu
 
 ## Prüfliste fürs Gerät
 
-Neu in 0.4.0. Der App-Teil dieser Fassung entstand unter Linux ohne Xcode, geprüft ist dort nur seine Syntax:
+Neu in 0.4.0. Der App-Teil dieser Fassung entstand unter Linux ohne Xcode. Inzwischen ist er mit Xcode 27.3 in Debug gebaut und auf einem iPhone 17 Pro installiert, dort aber noch nicht ausprobiert. Die Demo spielt weder „Finger weg!“ noch „Aufgeben“ noch eine Runde mit weniger als vier Farben:
 
-- [ ] Baut die App in Xcode ohne Fehler und Warnung? Läuft die Demo durch (Startseite, Farben mit drei Teilen)?
-- [ ] Startseite, Menü und Einstellungen in den vier Fenstergrößen ansehen: Passen Spielart und Spielerzahl, passt „Knapp daneben“ in eine Zeile?
+- [x] Baut die App in Xcode ohne Fehler und Warnung? Läuft die Demo durch (Startseite, Farben mit drei Teilen)? Ja: mit Hütchen in allen vier Fenstergrößen, mit Papier in 402x874
+- [x] Startseite, Menü und Einstellungen in den vier Fenstergrößen ansehen: Passen Spielart und Spielerzahl, passt „Knapp daneben“ in eine Zeile? Ja. Quer und bei 320x568 muss man auf der Startseite zu „So geht’s“, „Einstellungen“, „Protokolle“ und „Demo“ scrollen
 - [ ] „Aufgeben“ beim Nachbauen: Bleibt das Muster unsichtbar, auch beim Abräumen und nach „Feld neu ausrichten“?
 - [ ] „Finger weg!“ mit vier, sechs und acht Teilen: Kommt „Augen auf!“ schnell genug? Verrät etwas das Teil?
 - [ ] Nur eine Farbe, dann zwei: Kommt „Das sind alle“, gelingt danach eine Runde?
