@@ -38,7 +38,7 @@ final class NachspielTests: XCTestCase {
         head.state = .ended
         try folder.write(head)
         let (first, _) = try record(folder, 1, "Farben gelernt", four, nil)
-        let learned = zip(PieceColor.allCases, first.sight!.pieces).map { LearnedColor(color: $0, hue: $1.hue, saturation: $1.saturation) }
+        let learned = zip(PieceColor.paints, first.sight!.pieces).map { LearnedColor(color: $0, hue: $1.hue, saturation: $1.saturation) }
         let (stored, _) = try record(folder, 2, "Muster gemerkt", pattern, learned)
         XCTAssertEqual(stored.sight?.pieces.count, 3)
         _ = try record(folder, 3, "Urteil", copy, learned, pattern: stored.sight!.pieces)

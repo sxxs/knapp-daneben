@@ -33,6 +33,9 @@ extension PieceColor {
         case .gelb: Color(red: 1.0, green: 0.78, blue: 0.0)
         case .gruen: Color(red: 0.10, green: 0.66, blue: 0.30)
         case .blau: Color(red: 0.16, green: 0.45, blue: 0.95)
+        case .weiss: Color(white: 0.96)
+        // Rings and signs lie on a dark ground
+        case .schwarz: Color(white: 0.42)
         }
     }
 }

@@ -9,8 +9,8 @@ import UIKit
 /// Waits for "Merken", "Neues Muster", "Noch mal" and "Hilfe". Everything is recognised on the iPhone, nothing is kept, and the
 /// log gets the command and never another word: people talk at the table.
 ///
-/// SFSpeechRecognizer and not SpeechAnalyzer: it runs from iOS 17 on, takes the German that is there for dictation and
-/// can be told to stay on the device. SpeechAnalyzer needs iOS 26 and asks Apple's servers for a model of its own.
+/// From iOS 26 on SpeechAnalyzer does it, if its German is on the device (see Transcript). Otherwise SFSpeechRecognizer
+/// takes the German that is there for dictation. It answers late, and only one request at a time.
 @MainActor @Observable
 final class Listener {
     /// The microphone is open and the app waits for a word
@@ -29,7 +29,16 @@ final class Listener {
     enum Own { case tones, speech }
 
     @ObservationIgnored private let sound: SoundPlayer
+    /// nil as long as nobody knows which one works here
+    @ObservationIgnored private var way: Way?
     @ObservationIgnored private var recognizer: SFSpeechRecognizer?
+    /// A `Transcript`, which older systems do not know
+    @ObservationIgnored private var transcript: AnyObject?
+    @ObservationIgnored private var starting: Task<Void, Never>?
+    /// What the transcript has understood since the last command, and whether its final text is on its way
+    @ObservationIgnored private var said = Said()
+    /// For the log: how often something was understood while the microphone was open
+    @ObservationIgnored private var heard = 0
     @ObservationIgnored private var started = false
     @ObservationIgnored private var busy: Set<Own> = []
     @ObservationIgnored private var ear: Ear?
@@ -43,12 +52,25 @@ final class Listener {
     @ObservationIgnored private var failures = 0
 
     private static let german = Locale(identifier: "de-DE")
+    /// Single words: the whole phrase as a hint turned "kein neues Muster" into "neues Muster"
+    nonisolated static let hints = ["Merken", "Muster", "Hilfe"]
+
+    private enum Way { case stream(Locale), requests }
+
+    private struct Said {
+        var text = "", changed = CACurrentMediaTime()
+        var hope: VoiceCommand?
+        var asked: Double?
+    }
+
     /// s
     private enum Time {
         /// The room still sounds after the app has ended
         static let echo = 0.3
         /// Talk without a command is forgotten soon after the last word
         static let forget = 1.5
+        /// The transcript brings news once a second. A full stop says that it has heard the silence.
+        static let news = 1.1
         static let longest = 45.0
         /// For the final text after the end of the recording
         static let answer = 3.0
@@ -98,6 +120,15 @@ final class Listener {
         started = true
         failures = 0
         recognizer = SFSpeechRecognizer(locale: Self.german)
+        way = nil
+        Task { [weak self] in
+            var found = Way.requests
+            if #available(iOS 26, *), let german = await Transcript.german() { found = .stream(german) }
+            guard let self, started else { return }
+            way = found
+            if case .stream = found { Recorder.shared.note(.sound, "Spracherkennung: durchgehend") } else { Recorder.shared.note(.sound, "Spracherkennung: einzelne Anfragen") }
+            settle()
+        }
         sound.records = true
         watch = Task { [weak self] in
             while !Task.isCancelled {
@@ -172,26 +203,39 @@ final class Listener {
         guard started, sound.isAwake else { return close(for: 0) }
         guard busy.isEmpty, CACurrentMediaTime() >= quietUntil else { return forget() }
         guard !awaited.isEmpty else { return close(for: 0) } // `check` comes back here when it has been quiet
-        guard turn == nil else { return }
-        guard let recognizer, recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { return fail("kein Deutsch ohne Netz") }
-        if ear == nil { open() }
-        if ear != nil { listen(recognizer) }
+        switch way {
+        case nil: return
+        case .stream(let german):
+            if #available(iOS 26, *) { listen(german) }
+        case .requests:
+            // A second request beside one that is still to be answered makes that one fail
+            guard turn == nil, asked == nil else { return }
+            guard let recognizer, recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { return fail("kein Deutsch ohne Netz") }
+            if ear == nil { open() }
+            if ear != nil { listen(recognizer) }
+        }
     }
 
     private func open() {
         guard sound.prepare(), let new = Ear() else { return fail("kein Mikrofon") }
         ear = new
         opened = CACurrentMediaTime()
+        heard = 0
         Recorder.shared.note(.sound, "Mikrofon offen")
     }
 
     private func close(for seconds: Double) {
         forget()
         quietUntil = max(quietUntil, CACurrentMediaTime() + seconds)
+        starting?.cancel()
+        starting = nil
+        if #available(iOS 26, *) { (transcript as? Transcript)?.close() }
+        transcript = nil
         guard let ear else { return }
         self.ear = nil
         ear.close()
-        Recorder.shared.note(.sound, "Mikrofon zu")
+        // Never the words. That there were none tells enough when a command was missed.
+        Recorder.shared.note(.sound, "Mikrofon zu", ["understood": .number(Double(heard), digits: 0)])
     }
 
     /// Now and then that is a change of headphones. When it happens again and again, opening the microphone is the reason.
@@ -206,19 +250,76 @@ final class Listener {
         close(for: failures < 3 ? 0.5 : Time.retry)
     }
 
-    // MARK: Listening
+    // MARK: Listening, from iOS 26 on
+
+    @available(iOS 26, *)
+    private func listen(_ german: Locale) {
+        if ear == nil { open() }
+        guard let ear else { return }
+        guard let transcript = transcript as? Transcript else {
+            guard starting == nil else { return }
+            starting = Task { [weak self] in
+                do {
+                    let new = try await Transcript(german) { [weak self] in self?.take($0) }
+                    guard let self, !Task.isCancelled else { return new.close() }
+                    transcript = new
+                    starting = nil
+                    settle()
+                } catch {
+                    guard let self, !Task.isCancelled else { return }
+                    starting = nil
+                    fail("Fehler \((error as NSError).code)")
+                }
+            }
+            return
+        }
+        guard !isListening else { return }
+        said = Said()
+        ear.feed(transcript.take)
+        isListening = true
+    }
+
+    @available(iOS 26, *)
+    private func take(_ news: Transcript.News) {
+        guard isListening else { return }
+        switch news {
+        case .text(let text):
+            guard text != said.text else { return }
+            works()
+            (said.text, said.changed, said.hope) = (text, CACurrentMediaTime(), mayEndInCommand(text))
+            checkTranscript(said.changed) // before somebody goes on talking
+        case .final(let words):
+            works()
+            heard += 1
+            said = Said()
+            if let command = command(in: words) { obey(command) }
+        case .failed(let code): fail("Fehler \(code)")
+        }
+    }
+
+    /// The command may be complete: asks for the final text
+    @available(iOS 26, *)
+    private func checkTranscript(_ now: Double) {
+        guard isListening, said.hope != nil, let transcript = transcript as? Transcript else { return }
+        if let asked = said.asked, now - asked < Time.answer { return }
+        let quiet = now - said.changed, stopped = said.text.last.map { ".!?".contains($0) } ?? false
+        guard stopped || quiet > Time.news else { return }
+        said.asked = now
+        transcript.finalize()
+    }
+
+    // MARK: Listening before that
 
     private func listen(_ recognizer: SFSpeechRecognizer) {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
         request.addsPunctuation = false
-        // Single words: the whole phrase as a hint turned "kein neues Muster" into "neues Muster"
-        request.contextualStrings = ["Merken", "Muster", "Hilfe"]
+        request.contextualStrings = Self.hints
         let new = Turn(request)
         turn = new
         if !isListening { isListening = true }
-        ear?.feed(request)
+        ear?.feed { [request] in request.append($0) }
         new.task = Self.task(recognizer, request) { [weak self, weak new] in
             guard let self, let new else { return }
             self.take($0, for: new)
@@ -253,10 +354,12 @@ final class Listener {
             from.hope = mayEndInCommand(text)
         case .final(let words):
             works()
+            heard += 1
             drop(from)
             if let heard = command(in: words) { obey(heard) } else { settle() }
         case .failed(let code):
-            // Usually only that nobody has said anything
+            // Usually only that nobody has said anything. If somebody has, it is worth a line.
+            if !from.text.isEmpty { Recorder.shared.note(.sound, "Spracherkennung abgebrochen", ["code": .number(Double(code), digits: 0)]) }
             let atOnce = from === turn && CACurrentMediaTime() - from.begun < 1
             drop(from)
             if atOnce { fail("Fehler \(code)") }
@@ -282,6 +385,7 @@ final class Listener {
     private func check() {
         let now = CACurrentMediaTime()
         if let ear, !ear.engine.isRunning { lost() }
+        if #available(iOS 26, *) { checkTranscript(now) }
         if let asked, now - (asked.ended ?? now) > Time.answer { drop(asked) }
         if let turn {
             let quiet = now - turn.changed
@@ -315,16 +419,21 @@ final class Listener {
     private func forget() {
         if let turn { drop(turn) }
         if let asked { drop(asked) }
+        if transcript != nil, isListening {
+            ear?.feed(nil)
+            said = Said()
+            if #available(iOS 26, *) { (transcript as? Transcript)?.cut() }
+        }
         if isListening { isListening = false } // even the same value would draw the screen anew
     }
 }
 
 /// The microphone, with an engine of its own so that the tones do not notice it. Its buffers come on a thread of the
-/// audio system and go nowhere but to the present request.
+/// audio system and go nowhere but to the recogniser.
 private final class Ear: @unchecked Sendable {
     let engine = AVAudioEngine()
     private let lock = NSLock()
-    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var taker: ((AVAudioPCMBuffer) -> Void)?
 
     /// nil if there is no microphone
     init?() {
@@ -332,7 +441,7 @@ private final class Ear: @unchecked Sendable {
         guard format.sampleRate > 0, format.channelCount > 0 else { return nil }
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
             guard let self else { return }
-            lock.withLock { self.request }?.append(buffer)
+            lock.withLock { self.taker }?(buffer)
         }
         engine.prepare()
         do { try engine.start() } catch {
@@ -341,7 +450,7 @@ private final class Ear: @unchecked Sendable {
         }
     }
 
-    func feed(_ request: SFSpeechAudioBufferRecognitionRequest?) { lock.withLock { self.request = request } }
+    func feed(_ taker: ((AVAudioPCMBuffer) -> Void)?) { lock.withLock { self.taker = taker } }
 
     func close() {
         feed(nil)

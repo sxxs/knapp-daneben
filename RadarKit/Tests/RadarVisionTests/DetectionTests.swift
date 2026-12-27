@@ -63,10 +63,19 @@ final class DetectionTests: XCTestCase {
         let all = from.enumerated().map { look($1, things, trueView($1), known, seed: $0).pieces }
         for a in all { for b in all {
             XCTAssertEqual(colors(a), colors(things))
-            for c in PieceColor.allCases { if let p = a.first(where: { $0.color == c }), let q = b.first(where: { $0.color == c }) { worst = max(worst, hypot(p.x - q.x, p.y - q.y)) } }
+            for c in PieceColor.paints { if let p = a.first(where: { $0.color == c }), let q = b.first(where: { $0.color == c }) { worst = max(worst, hypot(p.x - q.x, p.y - q.y)) } }
         } }
         print(String(format: "free hand: the same piece seen from two places differs by at most %.2f cm", worst))
         XCTAssertLessThan(worst, 1)
+    }
+
+    func testBlackOnPaper() {
+        for light in [Light.day, .evening] { for things in [[Thing.die(.schwarz, 8, 6, turn: 0.4), .pawn(.schwarz, 20, 12), .die(.rot, 14, 9)], [.die(.blau, 8, 6), .pawn(.gruen, 20, 12)]] {
+            let c = lean(), v = trueView(c), seen = FrameEyes(image: render(c, things, light: light, noise: 4), depth: nil, view: v).look(colors: learnt(c, v), settings: settings)
+            XCTAssertFalse(seen.blocked)
+            XCTAssertEqual(colors(seen.pieces), colors(things))
+            XCTAssertLessThan(errors(things, seen.pieces).max()!, 0.8)
+        } }
     }
 
     func testTheFootCounts() {

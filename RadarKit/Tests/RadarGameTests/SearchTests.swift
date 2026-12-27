@@ -74,7 +74,7 @@ final class SearchTests: XCTestCase {
     static func round(_ coding: Coding, _ player: Player, pieces: Int, seed: UInt64) -> (checks: Int, sound: Double) {
         var dice = Dice(random: SplitMix(state: seed)), settings = Settings()
         settings.help = coding.help
-        let colors = PieceColor.allCases.prefix(pieces), wide = 30.0, deep = 22.0, hand = 0.6
+        let colors = PieceColor.paints.prefix(pieces), wide = 30.0, deep = 22.0, hand = 0.6
         func inside(_ p: Vec2) -> Vec2 { Vec2(min(wide - 1, max(1, p.x)), min(deep - 1, max(1, p.y))) }
         func place(_ p: Vec2) -> Vec2 { inside(Vec2(p.x + dice.normal(hand), p.y + dice.normal(hand))) }
         func far(_ a: Vec2, _ b: Vec2) -> Double { hypot(a.x - b.x, a.y - b.y) }

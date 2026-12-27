@@ -168,7 +168,7 @@ public struct Game: Sendable {
             ? "Die vier Punkte gehören auf die Ecken des leeren Blatts. Zieh sie zurecht, wenn sie danebenliegen. Passt das Blatt nicht ins Bild, dreh das iPhone quer."
             : "Stell vier Hütchen als Ecken auf den Tisch. Die vier Punkte gehören an ihren Fuß. Zieh sie zurecht, wenn sie danebenliegen. Passt das Feld nicht ins Bild, dreh das iPhone quer."
         case .empty: paper ? "Es darf nichts auf dem Blatt liegen." : "Zwischen den Hütchen darf nichts liegen."
-        case .colors: wantsStore ? "Hände weg, ich schaue." : "Leg von jeder Farbe, mit der ihr spielt, ein Teil \(paper ? "auf das Blatt" : "in das Feld"). Sind es weniger als vier Farben, tippe danach auf das Bild."
+        case .colors: wantsStore ? "Hände weg, ich schaue." : "Leg von jeder Farbe, mit der ihr spielt, ein Teil \(paper ? "auf das Blatt" : "in das Feld"). Sind es weniger als vier bunte Farben, tippe danach auf das Bild.\(paper ? " Weiße Teile sehe ich nur auf dem blanken Tisch." : "")"
         case .pattern: wantsStore ? "Hände weg, ich schaue." : steals
             ? "Alle legen zusammen, Vorschlag: \(count(suggested)). Dann tippe leicht auf das Bild und macht die Augen zu, nur \(Match.name(match.turn)) nicht."
             : "\(together ? "\(Match.name(match.turn)) legt. " : "")Vorschlag: \(count(suggested)). Tippe leicht auf das Bild, damit das iPhone nicht verrutscht."
@@ -199,7 +199,7 @@ public struct Game: Sendable {
         let same = fits ?? old.map { abs($0.width - new.width) <= Self.sameSize && abs($0.depth - new.depth) <= Self.sameSize } ?? false
         waiting = nil
         size = new
-        if let marks, Set(marks.map(\.color)).count == PieceColor.allCases.count { learned = marks }
+        if let marks, Set(marks.map(\.color)).count == PieceColor.paints.count { learned = marks }
         if let next, same {
             settling = []
             realigned = true
@@ -353,7 +353,9 @@ public struct Game: Sendable {
         let wanted = (phase != .pattern || wantsStore) && ((phase != .rebuild && phase != .theft) || changed)
         measuring = wanted && still > Self.settle && now >= busyUntil
         if measuring || always {
-            let sight = eyes.look(colors: learned, settings: settings)
+            var sight = eyes.look(colors: learned, settings: settings)
+            // Nobody has to see a white spot of light as long as no white or black piece is in the game
+            if let pattern, phase != .pattern, !pattern.contains(where: { $0.color?.isPlain == true }) { sight.pieces.removeAll { $0.color?.isPlain == true } }
             live = sight
             if measuring {
                 frames.append(sight)
@@ -401,15 +403,15 @@ public struct Game: Sendable {
                 if asked { return unclear(problem.text, now) }
                 message = pieces.isEmpty ? "" : problem.text // nothing there yet is no news
                 return []
-            case .success(let colors) where colors.count < PieceColor.allCases.count && !asked:
+            case .success(let colors) where colors.filter({ !$0.color.isPlain }).count < PieceColor.paints.count && !asked:
                 // More may follow, only the player knows
                 ready = true
                 message = "Ich sehe \(pieces.count == 1 ? "ein Teil" : "\(numberWord(pieces.count)) Teile") in \(colors.count == 1 ? "einer Farbe" : "\(numberWord(colors.count)) Farben")."
                 return []
             case .success(let colors):
                 learned = colors
-                let list = colors.map { "\(ColorInfo.of($0.color).name) \(decimal($0.hue.rounded().truncatingRemainder(dividingBy: 360), 0))°/\(decimal($0.saturation, 2))" }
-                go(.pattern, now, colors.count == PieceColor.allCases.count ? "Farben gelernt."
+                let list = colors.map { $0.color.isPlain ? ColorInfo.of($0.color).name : "\(ColorInfo.of($0.color).name) \(decimal($0.hue.rounded().truncatingRemainder(dividingBy: 360), 0))°/\(decimal($0.saturation, 2))" }
+                go(.pattern, now, colors.count >= PieceColor.paints.count ? "Farben gelernt."
                     : colors.count == 1 ? "Eine Farbe gelernt: \(ColorInfo.of(colors[0].color).name)." : "\(capital(numberWord(colors.count))) Farben gelernt.")
                 return [play(.tick, now), .holdLook(true), .log("Farben: \(list.joined(separator: ", ")). Gesehen: \(describe(pieces))")]
             }
@@ -419,7 +421,7 @@ public struct Game: Sendable {
             told = true // the message is about what lies there now
             switch seen {
             case .failure(let why): return unclear(reason(why, placedDrift, eyes), now)
-            case .success(let pieces) where pieces.isEmpty: return unclear("Ich sehe kein Teil.", now)
+            case .success(let pieces) where pieces.isEmpty: return unclear("Ich sehe kein Teil.\(paper ? " Weiße sehe ich nur auf dem blanken Tisch." : "")", now)
             case .success(let pieces):
                 if let why = refusal(pieces) { return refuse(why, now) }
                 pattern = pieces

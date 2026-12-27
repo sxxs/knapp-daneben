@@ -30,7 +30,7 @@ def number(n):
 def letters(text):
     """What is left to compare: Whisper writes 17 or siebzehn as it likes"""
     text = re.sub(r'\d+', lambda m: ' ' + number(int(m.group())) + ' ', text.lower())
-    return re.sub(r'[^a-zäöüß]', '', re.sub(r'\bcm\b', 'zentimeter', text))
+    return re.sub(r'[^a-zäöü]', '', re.sub(r'\bcm\b', 'zentimeter', text).replace('ß', 'ss'))
 
 
 def distance(a, b):

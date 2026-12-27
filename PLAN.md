@@ -15,7 +15,7 @@ Diese Fragen beantwortet nur das Gerät:
 5. Findet die App vier Hütchen und die Teile auf echtem Holz, auch wenn das Licht wandert?
 6. Wie gut trifft LiDAR die Tischfläche? Davon hängen alle Maße des Felds ab.
 
-Würfel misst LiDAR vermutlich nicht: Bei 1,5 cm Kantenlänge ist es zu grob. Farbe und Ort kommen aus dem Kamerabild. Die gemessene Höhe je Teil steht trotzdem im Protokoll.
+Die Höhe eines Würfels misst LiDAR nicht: Bei 1,5 cm Kantenlänge ist es zu grob. Es zeigt aber, ob etwas aus der Umgebung herausragt, und prüft so weiße und schwarze Teile auf dem Tisch. Farbe und Ort kommen aus dem Kamerabild. Die gemessene Höhe je Teil steht trotzdem im Protokoll.
 
 ## Umfang
 
@@ -26,7 +26,7 @@ Derselbe Ablauf wie im Web-Durchstich: Feld abstecken, Feld leer, vier Farben le
 - Die App findet die Ecken selbst, sonst antippen und mit Lupe zurechtziehen. „Andere Kante“ legt fest, wo vorn ist
 - Hilfe nach dem Piepen: wärmer oder kälter als bei der Prüfung davor, auf Wunsch mit Richtung. Links, rechts und „zur vorderen Kante“ gelten vom Feld aus, denn das iPhone kann an jeder Seite stehen
 - „Noch mal“ spielt das letzte Urteil ohne neue Prüfung
-- Anzahl der Teile fest oder steigend, Knöpfe oben oder unten, Sprachbefehle (nur ohne Netz erkannt, sonst aus). Die Stimme sagt im Spiel, welche gerade gehen
+- Anzahl der Teile fest oder steigend, Knöpfe oben oder unten, Sprachbefehle (nur ohne Netz erkannt, sonst aus; ab iOS 26 mit `SpeechAnalyzer`, davor mit `SFSpeechRecognizer`). Die Stimme sagt im Spiel, welche gerade gehen
 - Zeichnung auf dem Feld: Radarstrahl, Ringe um erkannte Teile, Ringe im Takt der Töne, Feier nach „Alles richtig!“
 - Startmenü mit Bildgeschichte „So geht’s“, die vor dem ersten Spiel von selbst kommt
 - Menü im Spiel: Weiter, neues Muster, Feld neu ausrichten, Farben neu lernen, Einstellungen, Diagnose, Problem melden, Ende

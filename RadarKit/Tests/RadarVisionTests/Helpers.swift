@@ -84,7 +84,7 @@ func look(_ camera: SceneCamera, _ things: [Thing], _ view: SheetView, _ colors:
 /// Distance of every thing to the piece of its colour, best assignment by trying; infinity where one is missing
 func errors(_ things: [Thing], _ pieces: [Piece]) -> [Double] {
     var out: [Double] = []
-    for c in PieceColor.allCases {
+    for c in PieceColor.paints {
         let want = things.filter { color($0) == c }.map(place), have = pieces.filter { $0.color == c }.map { Vec2($0.x, $0.y) }
         var best: [Double]?
         func walk(_ i: Int, _ left: [Vec2], _ sum: [Double]) {

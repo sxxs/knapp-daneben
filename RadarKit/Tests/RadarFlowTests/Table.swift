@@ -146,7 +146,7 @@ final class Table {
         wait(.empty, file: file, line: line)
         change([.die(.rot, 4.5, 6), .die(.gelb, 11, 13, turn: 0.6), .pawn(.gruen, 18, 7), .pawn(.blau, 24.5, 13)])
         wait(.colors, file: file, line: line)
-        XCTAssertEqual(game.learned?.map(\.color), PieceColor.allCases, file: file, line: line)
+        XCTAssertEqual(game.learned?.map(\.color), PieceColor.paints, file: file, line: line)
     }
 
     /// Waits for the check and returns its score. An earlier score is heard to its end first.

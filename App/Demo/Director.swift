@@ -14,19 +14,20 @@ struct Director {
     private struct Round { var pattern, wrong, right: [Thing] }
 
     private static let colors: [Thing] = [.die(.rot, 5, 6, turn: 0.3), .die(.gelb, 12, 13), .pawn(.gruen, 18.5, 7), .pawn(.blau, 24.5, 14)]
-    private static let rounds = [
+    /// White cannot be seen on paper
+    private static func rounds(on kind: FieldKind) -> [Round] { [
         Round(pattern: [.die(.rot, 7, 6, turn: 0.4), .pawn(.blau, 14, 15), .die(.gelb, 23, 8, turn: 0.2)],
               wrong: [.die(.rot, 7.6, 6.5), .pawn(.blau, 14.6, 5.5), .die(.gelb, 22.5, 13.8, turn: 0.7)],
               right: [.die(.rot, 7.6, 6.5), .pawn(.blau, 13.5, 14), .die(.gelb, 23.4, 9)]),
-        Round(pattern: [.pawn(.gruen, 6, 13), .die(.gruen, 21, 6, turn: 0.5), .die(.rot, 13, 8)],
-              wrong: [.pawn(.gruen, 6.5, 12.4), .die(.gruen, 21.4, 6.6), .die(.rot, 25, 14, turn: 0.6)],
-              right: [.pawn(.gruen, 6.5, 12.4), .die(.gruen, 21.4, 6.6), .die(.rot, 12.4, 8.8, turn: 0.6)]),
-    ]
+        Round(pattern: [.pawn(.gruen, 6, 13), .die(.schwarz, 21, 6, turn: 0.5), .die(kind == .paper ? .rot : .weiss, 13, 8)],
+              wrong: [.pawn(.gruen, 6.5, 12.4), .die(.schwarz, 21.4, 6.6), .die(kind == .paper ? .rot : .weiss, 25, 14, turn: 0.6)],
+              right: [.pawn(.gruen, 6.5, 12.4), .die(.schwarz, 21.4, 6.6), .die(kind == .paper ? .rot : .weiss, 12.4, 8.8, turn: 0.6)]),
+    ] }
 
     func run() async {
         var played = 0
         while !Task.isCancelled {
-            let round = Self.rounds[played % Self.rounds.count]
+            let round = Self.rounds(on: model.preferences.kind)[played % 2]
             switch model.phase {
             case .corners:
                 _ = await until(4) { model.now.camera != nil }

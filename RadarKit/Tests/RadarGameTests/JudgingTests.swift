@@ -49,6 +49,14 @@ final class JudgingTests: XCTestCase {
         XCTAssertEqual(learn(), .failure(.nothing))
     }
 
+    func testWhiteAndBlackNeedNoLearning() throws {
+        let white = Piece(color: .weiss, x: 0, y: 0), black = Piece(color: .schwarz, x: 0, y: 0), red = Piece(color: nil, x: 0, y: 0, hue: 3, saturation: 0.7)
+        XCTAssertEqual(try learnColors([black, white, black]).get().map(\.color), [.weiss, .schwarz])
+        XCTAssertEqual(try learnColors([white, red]).get().map(\.color), [.rot, .weiss], "white is not taken for another red")
+        XCTAssertEqual(rememberText([white, red, black, white].map { Piece(color: $0.color ?? .rot, x: 0, y: 0) }), "Gemerkt: ein rotes, zwei weiße, ein schwarzes.")
+        XCTAssertEqual(missingText([.schwarz, .weiss]), "Weiß und schwarz fehlen.")
+    }
+
     func testAssignmentTakesTheSmallestSumNotTheNearestFirst() {
         // greedy would pair 0 with 1 (distance 1) and leave a pair at distance 5
         XCTAssertEqual(pairs([(0, 0), (3, 0)], [(2, 0), (5, 0)]), [[0, 0], [1, 1]])

@@ -419,7 +419,7 @@ final class CornerDesk {
         }
         if marks {
             return kept != nil ? "Alle vier Hütchen ins Bild. Die Teile dürfen liegen bleiben."
-                : "Stell vier Hütchen oder Würfel als Ecken auf den Tisch, am besten in vier Farben."
+                : "Stell vier bunte Hütchen oder Würfel als Ecken auf den Tisch, am besten in vier Farben."
         }
         // Pieces in the corners lead the search astray, elsewhere they do no harm
         return kept != nil ? "Alle vier Ecken ins Bild. Die Teile dürfen liegen bleiben, nur nicht in den Ecken."

@@ -92,6 +92,8 @@ private func paint(_ color: PieceColor?) -> CGColor {
     case .gelb: CGColor(red: 1, green: 0.85, blue: 0.1, alpha: 1)
     case .gruen: CGColor(red: 0.2, green: 0.9, blue: 0.35, alpha: 1)
     case .blau: CGColor(red: 0.35, green: 0.6, blue: 1, alpha: 1)
+    case .weiss: CGColor(gray: 1, alpha: 1)
+    case .schwarz: CGColor(gray: 0.35, alpha: 1)
     case nil: CGColor(gray: 0.9, alpha: 1)
     }
 }

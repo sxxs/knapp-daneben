@@ -56,10 +56,11 @@ Nicht brauchbar war `VNDetectDocumentSegmentationRequest`: Es versagt bei gedreh
 
 ## Was geprüft ist
 
-- `swift test` in `RadarKit`: 226 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `WUERFELRADAR_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
+- `swift test` in `RadarKit`: 232 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `WUERFELRADAR_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
 - Positionsfehler über 60 Aufbauten mit je drei Teilen: Median 0,18 cm, höchstens 0,88 cm bei Eckfehlern bis 3 px. Mit nachgezogenen Kanten 0,15 und 0,40 cm. Die Web-Fassung lag bei etwa 0,2 und 1,1 cm
 - Dunkles, lackiertes Holz (zwei Nussbaumtöne und Kirsche, je bei Tag, abends und bei tiefer Sonne, berechnet): Ecken und Teile höchstens 0,3 cm daneben. Vorher waren es bis zu 6 cm an den Ecken, weil das Spiegelbild vor dem Fuß mitzählte
 - Grenzen in den berechneten Bildern: Blassgelb auf hellem Holz und überbelichtetes Blassgelb am Abend übersieht die App oft (15 von 72 auf Teak). Ein Würfel, der auf der Blicklinie bis etwa 2,5 cm vor einem gleichfarbigen Hütchen oder Würfel an der Ecke liegt, gilt manchmal als dieses
+- Weiß und Schwarz auf berechnetem, lackiertem Holz: In 100 Bildern findet die App 276 von 299 Teilen. 15 der 23 übersehenen stehen in der Spiegelung eines Fensters. Licht hält sie mit LiDAR nie für ein weißes Teil, ohne LiDAR zweimal in 100 Bildern. In 48 echten Bildern ohne weiße Teile kommt das nicht vor
 - iOS-Build in Debug und Release ohne Fehler und ohne Warnung im eigenen Code
 - Demo mit Hütchen und mit Papier in je vier Fenstergrößen gewonnen, dazu mit von Hand gesetzten Ecken und mit weniger Bewegung. Die Bilder von Spiel, Menü, Einstellungen und Protokollen angesehen
 - Protokolle der Demo mit `nachspiel` nachgerechnet, Hütchen und Papier: jedes ausgewertete Bild identisch. Sitzungen der Version 0.2 bleiben lesbar, das prüft ein Test
@@ -76,9 +77,18 @@ Bis auf das eine Foto sind alle Bilder berechnet. Holzmaserung und eine Spiegelu
 
 ## Prüfliste fürs Gerät
 
+Neu in 0.6.0. In 0.5.0 hörte die App auf dem iPhone keinen einzigen Ruf. Sie nutzt jetzt ab iOS 26 `SpeechAnalyzer`. Auf einem iPhone 17 Pro mit laufender Kamera verstand er vorgespielte Rufe meist nach zwei Sekunden, leise öfter nicht:
+
+- [ ] Selbst rufen, aus einem halben und einem Meter: Wie oft kommt „Merken“, „Neues Muster“, „Noch mal“, „Hilfe“ an?
+- [ ] Gespräch am Tisch: Löst es etwas aus?
+- [ ] Weiße Würfel auf Holz: eine ganze Runde. Auf einem echten Bild findet die App drei von drei
+- [ ] Schwarze Würfel und Hütchen auf Holz und auf Papier. Dafür gibt es bisher kein echtes Bild
+- [ ] Ist der tiefe Ton für Schwarz über den Lautsprecher zu hören?
+- [ ] Fenster spiegelt sich im Tisch: Übersieht die App dort Weiß, sieht sie Weiß, wo nichts ist?
+
 Neu in 0.5.0. Der Menüknopf reagierte in 0.3.0 und 0.4.0 auf dem iPhone fast nie, auf dem Mac ließ sich das auch unter Last nicht nachstellen. Er ist jetzt ein gewöhnlicher Knopf wie „Aufgeben“, der auf dem iPhone ging:
 
-- [ ] Menüknopf in jedem Schritt: Öffnet er bei jedem Antippen, auch bei einem kurzen?
+- [ ] Menüknopf in jedem Schritt: Öffnet er bei jedem Antippen, auch bei einem kurzen? Im ersten Spiel mit 0.5.0 öffnete er zweimal
 - [ ] Stimme: Versteht man sie über den Tisch, passt die Lautstärke zu den Tönen, stören die Pausen zwischen zwei Sätzen?
 - [ ] Sprachbefehle an: Kommen die Erklärungen im richtigen Moment, und wirkt der genannte Ruf gleich danach? Geht „Hilfe“?
 
@@ -162,6 +172,8 @@ Womit das iPhone gestützt war und wie das Licht war, steht in keinem Protokoll:
 - **Tischfläche:** Größe und Ort des Felds hängen ganz an ihr. 1 cm zu hoch oder zu tief verschiebt bei 25 bis 45° Blickwinkel jeden Fußpunkt um 1 bis 2 cm. `PlaneKeeper` mittelt LiDAR über viele Bilder und nimmt ARKit nur, solange LiDAR noch nie gemessen hat. Er sucht jedes Mal auch ohne Vorwissen: Liegt acht Messungen lang eine andere Fläche unter mindestens anderthalbmal so vielen Punkten, gilt sie. `CornerDesk` übernimmt ein Feld mit denselben Ecken im Bild deshalb neu, wenn sich die Fläche geändert hat (`Field.lift(over:)`). In einer neuen ARKit-Welt fängt er von vorn an.
 - **Alte Bilder nach einem Neubeginn von ARKit** zeigen den richtigen Tisch in falschen Koordinaten. `CornerDesk` nimmt deshalb nur Bilder, die nach Beginn der Suche entstanden sind.
 - **`TableLook` darf kein Teil lernen.** `RadarWorker.learn` nimmt nur Bilder, in denen ohne `TableLook` nichts zu sehen ist, oder alle, wenn der Spieler „Ist leer“ getippt hat. Beim neuen Ausrichten mitten in der Runde bleibt das alte, weil dann Teile liegen können.
+- **Weiß und Schwarz** haben keinen Farbton und laufen deshalb in einem eigenen Durchgang (`addPlain` in `Plain.swift`), nach dem bunten und ohne ihn zu ändern. Weiß heißt: viel blasser als das Holz an dieser Stelle. Auf blassem Holz oder in einer Spiegelung geht das nicht immer. LiDAR ist der zweite Zeuge (`Relief.rise`): Absolut liegt es um mehr als eine Würfelhöhe daneben, aber gegenüber der direkten Umgebung ragten 106 von 109 echten Teilen um mehr als 0,05 cm heraus und keine von 1950 leeren Stellen.
+- **Spracherkennung:** `SFSpeechRecognizer` antwortet neben ARKit Sekunden zu spät oder nie, und eine neue Anfrage neben einer offenen lässt diese scheitern (Fehler 1110). `SpeechAnalyzer` (`Transcript.swift`) bekommt einen durchgehenden Strom. Vorläufiger Text hat keine Sicherheit, darum verlangt `Listener` den endgültigen, sobald ein Ruf am Ende stehen könnte. Die Zeiten der Wörter haben keine Lücken: Die Stille steckt in der Dauer der Wörter daneben. In Stille hört er manchmal „you“. Fehlt sein Deutsch auf dem Gerät, lädt die App es nicht, sondern nimmt den alten Weg.
 - **Spiegelbild im Lack:** Vor dem Fuß eines Teils setzt sich seine Farbe auf dunklem Holz fort. `standing` in `TableSight.swift` schneidet sie vom nahen Ende her ab, solange die Farbe zwischen der des Teils und der des Tischs liegt, aber nur, wenn sie mit einer Stufe endet. Ohne Stufe ist es eine glänzende Seite des Teils.
 - **Ein Teil vor einem gleichfarbigen Hütchen** ist kein verrücktes Hütchen. `hidden` in `detectOnTable` prüft, ob das Hütchen dahinter noch stehen kann. Dafür merkt sich `Mark` seine Höhe.
 - **Nachführen** (`FieldFollower`) geschieht einmal je Ruhe und nur, wenn zwei Bilder dasselbe sagen. Wird ein Hütchen verrückt, bleibt das Feld. Ein verrücktes Hütchen kann ein Teil daneben verdecken oder selbst als Teil gelten.

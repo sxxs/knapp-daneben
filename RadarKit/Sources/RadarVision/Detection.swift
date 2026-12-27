@@ -93,6 +93,16 @@ private struct Paper {
     }
 }
 
+/// Whether two boxes in the picture belong to one thing in two colours, such as a die and its pips or its shine: they touch,
+/// and together they are hardly longer than the longer one. Otherwise two things stand side by side.
+func oneThing(_ a: [Double], _ b: [Double]) -> Bool {
+    let near = 3.0
+    if max(a[0], b[0]) - min(a[2], b[2]) > near || max(a[1], b[1]) - min(a[3], b[3]) > near { return false }
+    func long(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -> Double { max(x1 - x0, y1 - y0) + 1 }
+    let all = long(min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+    return all < 1.6 * max(long(a[0], a[1], a[2], a[3]), long(b[0], b[1], b[2], b[3]))
+}
+
 /// Connected areas of the same label as lists of pixels; a gap of one pixel does not split a piece
 func components(_ mask: [UInt8], _ w: Int, _ h: Int) -> [[Int]] {
     var seen = [Bool](repeating: false, count: mask.count), stack: [Int] = [], list: [[Int]] = []
@@ -114,6 +124,9 @@ func components(_ mask: [UInt8], _ w: Int, _ h: Int) -> [[Int]] {
 }
 
 private let other: UInt8 = 9
+/// Black pieces on paper: darker than this share of the paper, with gamma, and nearly without colour. Shadows are lighter.
+/// White ones cannot be told from the paper.
+private let black: UInt8 = 10, darkest = 0.36, colourless = 0.1
 /// Things over a hand's skin have to stand this high to count when there is depth, cm. A warm glow on the paper does not.
 private let skinHeight = 1.5
 /// Colour that reaches no farther than this beyond the ignored rim may be the table, cm: it appears as soon as the sheet
@@ -214,6 +227,14 @@ struct Canvas {
         return (piece, Double(px.count) / (scale * scale))
     }
 
+    /// The same for things that were measured before their labels were known
+    func covered(_ px: [Int]) -> Bool {
+        let cam = view.cameraOnSheet
+        var mu = 0.0, mv = 0.0
+        for k in px { mu += Double(gu[k]) / Double(px.count); mv += Double(gv[k]) / Double(px.count) }
+        return covered(px, mu, mv, ((mu - cam.x) * (mu - cam.x) + (mv - cam.y) * (mv - cam.y)).squareRoot())
+    }
+
     /// Is the foot hidden by something coloured in front of it, or cut off by the rim of the picture?
     /// "In front" is the way to the point below the camera, in whatever direction that lies in the picture.
     func covered(_ px: [Int], _ mu: Double, _ mv: Double, _ out: Double) -> Bool {
@@ -263,6 +284,7 @@ func detect(_ image: PixelImage, _ view: SheetView, _ relief: Relief?, _ colors:
             let i = ((y + box.y0) * stride + x + box.x0) * 4, white = paper.at(Double(gu[k]), Double(gv[k]))
             let r = Double(px[i]) / white.x, g = Double(px[i + 1]) / white.y, b = Double(px[i + 2]) / white.z
             let top = max(r, g, b), d = top - min(r, g, b)
+            if top < darkest, d < colourless { label[k] = black; continue }
             if d < 0.08 || top < 0.1 || d < lowest * top { continue }
             let s = d / top, h = hue(r, g, b)
             hues[k] = Float(h); sats[k] = Float(s)
@@ -285,11 +307,20 @@ func detect(_ image: PixelImage, _ view: SheetView, _ relief: Relief?, _ colors:
         return max(u1 - u0, v1 - v0) > settings.maxWidth || min(u1 - u0, v1 - v0) < thin
     }
 
-    var pieces: [Piece] = [], odd: [Piece] = []
+    var pieces: [Piece] = [], odd: [Piece] = [], dark: [Piece] = []
     for px in components(label, bw, bh) where !onlyRim(px) {
         var (piece, area) = canvas.measure(px)
         let mark = label[px[0]]
         if area < settings.minArea { continue }
+        if mark == black {
+            // Lines of print and the gap below a thing are thin. A black hand or sleeve is left to the depth.
+            let size = (piece.box[2] - piece.box[0] + 1) * (piece.box[3] - piece.box[1] + 1)
+            guard piece.width >= 0.7, piece.width <= settings.maxWidth, piece.height <= settings.maxHeight, Double(px.count) > 0.45 * size else { continue }
+            (piece.color, piece.hue, piece.saturation) = (.schwarz, 0, 0)
+            piece.measuredHeight = canvas.height(0.9, px)
+            dark.append(piece)
+            continue
+        }
         if piece.width > settings.maxWidth || piece.height > settings.maxHeight { odd.append(piece); continue }
         if let colors {
             if mark == other { if area > 4 * settings.minArea { odd.append(piece) }; continue }
@@ -298,6 +329,8 @@ func detect(_ image: PixelImage, _ view: SheetView, _ relief: Relief?, _ colors:
         piece.measuredHeight = canvas.height(0.9, px)
         pieces.append(piece)
     }
+    // Dark paint is black in the shade: such a thing has been found by its colour already
+    pieces += dark.filter { p in !(pieces + odd).contains { oneThing($0.box, p.box) } }
     // A hand is pale, its patches may look like any warm colour: one mask for all of it. Only its size tells it from
     // the glow around a red piece. With depth the colour alone never counts: the thing has to stand above the paper.
     if odd.isEmpty {

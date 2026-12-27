@@ -1,6 +1,6 @@
 # Knapp daneben: Spielregeln und Entscheidungen
 
-Stand: Version 0.5.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+Stand: Version 0.6.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
 
 ## Gebaut
 
@@ -22,7 +22,9 @@ Stand: Version 0.5.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 
 ### Farben
 
-- Gelernt wird, was da liegt: eine bis vier Farben, beliebig viele Teile. Vier Farben erkennt die App von selbst, bei weniger tippt jemand, denn es könnten noch Teile kommen.
+- Gelernt wird, was da liegt: eine bis vier bunte Farben, beliebig viele Teile. Vier Farben erkennt die App von selbst, bei weniger tippt jemand, denn es könnten noch Teile kommen.
+- **Weiß und Schwarz** gehen ohne Lernen, auch wenn die Hütchen die bunten Farben schon verraten haben. Weiße Teile sieht die App nur auf dem bloßen Tisch, nicht auf Papier. Als Ecken taugen nur bunte Teile.
+- Liegt im Muster nichts Weißes oder Schwarzes, übergeht die App solche Flecken beim Nachbauen: Es sind eher Spiegelungen.
 - Teile mit weniger als 20° Abstand im Farbton gelten als gleiche Farbe. Lila kennt die App nicht.
 - Mehrere gleiche Teile klingen gleich, von links nach rechts. Beim Verschieben klingt nur das bewegte, der Ring im Bild zeigt es.
 
@@ -30,7 +32,7 @@ Stand: Version 0.5.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 
 - Alle Ansagen sind vorab mit Qwen3-TTS gesprochen und liegen als ganze Sätze in `App/Stimme`. Eine Ansage besteht aus einem oder mehreren davon. Fehlt einer, spricht die Stimme des iPhones die ganze Ansage: Zwei Stimmen in einer Ansage klängen nach zwei Personen. Das betrifft nur eine von Hand eingestellte Genauigkeit.
 - „Gemerkt“ zählt bis fünf Teile die Farben auf, darüber nennt es nur die Zahl. Sekunden sagt die App bis 60 genau, danach „über zwei Minuten“.
-- Rufe: „Merken“, „Neues Muster“, „Noch mal“ und „Hilfe“. „Hilfe“ nennt die Rufe, die gerade gehen.
+- Rufe: „Merken“, „Neues Muster“, „Noch mal“ und „Hilfe“. „Hilfe“ nennt die Rufe, die gerade gehen. Die App reagiert etwa zwei Sekunden nach dem Ruf. Die Sprache des iPhones ist egal, Deutsch muss nur auf dem Gerät sein.
 - **Die Stimme erklärt die Rufe selbst**, jeden einmal je Spiel und erst, wenn er etwas bewirkt. Sie tut das nur, wenn Sprachbefehle und Ansagen eingeschaltet sind. Im Bild steht neben dem Mikrofon, was man sagen kann.
 
 ## Als Nächstes, in dieser Reihenfolge

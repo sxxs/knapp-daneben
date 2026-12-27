@@ -194,7 +194,7 @@ final class LogTests: XCTestCase {
             XCTAssertEqual(sight.raised, i == 2)
             if i == 0 {
                 XCTAssertEqual(sight.pieces.count, 4)
-                learned = zip(PieceColor.allCases, sight.pieces).map { LearnedColor(color: $0, hue: $1.hue, saturation: $1.saturation) }
+                learned = zip(PieceColor.paints, sight.pieces).map { LearnedColor(color: $0, hue: $1.hue, saturation: $1.saturation) }
             } else if i == 1 {
                 XCTAssertEqual(sight.pieces.map(\.color), [.rot, .blau])
                 var strict = Settings()

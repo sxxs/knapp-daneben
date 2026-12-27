@@ -28,7 +28,7 @@ final class FakeEyes: Eyes {
         looks += 1
         let seen = pieces.map { p -> Piece in
             var q = p
-            if colors == nil { q.color = nil }
+            if colors == nil, p.color?.isPlain != true { q.color = nil }
             return q
         }
         return Sight(pieces: flicker && looks % 2 == 0 ? Array(seen.dropLast()) : seen, odd: strange ? [P(.gelb, 28, 1)] : [], raised: hand != nil)
@@ -50,7 +50,7 @@ class GameTable: XCTestCase {
         game = Game(settings: Settings()); eyes = FakeEyes(); now = 100; trouble = nil; always = false
     }
 
-    let four = zip(PieceColor.allCases, [(5.0, 6.0), (12, 12), (19, 7), (25, 14)]).map { c, p in
+    let four = zip(PieceColor.paints, [(5.0, 6.0), (12, 12), (19, 7), (25, 14)]).map { c, p in
         Piece(color: c, x: p.0, y: p.1, hue: ColorInfo.of(c).hue + 4, saturation: 0.7)
     }
 
@@ -122,7 +122,7 @@ final class GameTests: GameTable {
         var e = run(1.5)
         XCTAssertEqual(scores(e), [.tick])
         XCTAssertEqual(holds(e), [true])
-        XCTAssertEqual(game.learned?.map(\.color), PieceColor.allCases)
+        XCTAssertEqual(game.learned?.map(\.color), PieceColor.paints)
         XCTAssertEqual(game.phase, .pattern)
         XCTAssertTrue(game.note.hasPrefix("Farben gelernt."))
 
@@ -996,7 +996,7 @@ final class GameTests: GameTable {
 
     // MARK: The bare table between four marks
 
-    let marks = PieceColor.allCases.map { LearnedColor(color: $0, hue: ColorInfo.of($0).hue + 3, saturation: 0.6) }
+    let marks = PieceColor.paints.map { LearnedColor(color: $0, hue: ColorInfo.of($0).hue + 3, saturation: 0.6) }
 
     func placeTable(_ width: Double = 34, _ depth: Double = 27) -> [Effect] {
         game.kind = .table

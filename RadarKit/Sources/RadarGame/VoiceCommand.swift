@@ -22,10 +22,10 @@ public enum VoiceCommand: String, CaseIterable, Sendable {
     }
 
     /// So sure the recogniser has to be of every word. A wrong `newPattern` destroys a round, the others do little harm.
-    public var leastConfidence: Double { self == .newPattern ? 0.8 : 0.5 }
+    public var leastConfidence: Double { self == .newPattern ? 0.7 : 0.5 }
 
     /// s without a word before and after. People talk at the table, and only a call of its own is meant for the app.
-    public var silence: Double { self == .newPattern ? 1 : 0.5 }
+    public var silence: Double { self == .newPattern ? 0.9 : 0.5 }
 
     /// Whole calls, without spaces: recognisers write "noch mal" and "nochmal"
     private var calls: Set<String> {
@@ -74,13 +74,25 @@ public struct HeardCommand: Equatable, Sendable {
 
 /// The command in the last thing that was said, if nothing else was said with it. "Das muss ich mir merken" is none.
 public func command(in words: [HeardWord]) -> HeardCommand? {
-    var calls: [[HeardWord]] = []
-    for word in words.flatMap(split) {
-        if let last = calls.last?.last, word.at - last.at - last.duration < VoiceCommand.remember.silence { calls[calls.count - 1].append(word) } else { calls.append([word]) }
+    var calls: [[HeardWord]] = [], ended = false
+    for word in words {
+        for (i, part) in split(word).enumerated() {
+            if let last = calls.last?.last, i > 0 || !ended, part.at - last.at - last.duration < VoiceCommand.remember.silence { calls[calls.count - 1].append(part) } else { calls.append([part]) }
+        }
+        // Some recognisers write sentences: "Okay. Merken."
+        ended = word.text.last { !$0.isWhitespace }.map { ".!?".contains($0) } ?? ended
     }
     guard let call = calls.last, let found = VoiceCommand.exactly(call[...]) else { return nil }
-    if calls.count > 1, let before = calls[calls.count - 2].last, call[0].at - before.at - before.duration < found.command.silence { return nil }
+    // A full stop is enough for a command that does little harm
+    if found.command == .newPattern, calls.count > 1, let before = calls[calls.count - 2].last, pause(before, call[0]) < found.command.silence { return nil }
     return HeardCommand(command: found.command, confidence: found.words.map(\.confidence).min() ?? 0)
+}
+
+/// s of silence between two calls. Recognisers that write sentences leave no gap and stretch the words on both sides
+/// instead, so whatever is longer than anybody needs to say them is silence as well.
+private func pause(_ a: HeardWord, _ b: HeardWord) -> Double {
+    func excess(_ w: HeardWord) -> Double { max(0, w.duration - 0.3 - 0.07 * Double(w.text.count)) }
+    return b.at - a.at - a.duration + excess(a) + excess(b)
 }
 
 /// Whether an unfinished text may end in a command, so that it is worth asking for the final one. Times and confidence
@@ -96,8 +108,11 @@ private func split(_ word: HeardWord) -> [HeardWord] {
     return parts.enumerated().map { HeardWord($1, confidence: word.confidence, at: word.at + share * Double($0), duration: share) }
 }
 
+/// What SpeechTranscriber hears in the silence after a word, although it listens for German
+private let imagined: Set<String> = ["you", "y"]
+
 private func normal(_ text: String) -> [String] {
     // "ä" may come as one character or as two
     text.precomposedStringWithCanonicalMapping.lowercased().replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
-        .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        .split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { !imagined.contains($0) }
 }

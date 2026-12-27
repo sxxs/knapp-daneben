@@ -3,7 +3,7 @@ import RadarTypes
 /// What the game says and plays for a colour
 public struct ColorInfo: Equatable, Sendable {
     public let name: String
-    /// degrees, only a starting point for learning
+    /// degrees, only a starting point for learning; without a meaning for white and black
     public let hue: Double
     /// Hz
     public let frequency: Double
@@ -15,6 +15,8 @@ public struct ColorInfo: Equatable, Sendable {
         case .gelb: ColorInfo(name: "gelb", hue: 50, frequency: 392.0, one: "ein gelbes", many: "gelbe")
         case .gruen: ColorInfo(name: "grün", hue: 135, frequency: 329.63, one: "ein grünes", many: "grüne")
         case .blau: ColorInfo(name: "blau", hue: 218, frequency: 261.63, one: "ein blaues", many: "blaue")
+        case .weiss: ColorInfo(name: "weiß", hue: 0, frequency: 783.99, one: "ein weißes", many: "weiße")
+        case .schwarz: ColorInfo(name: "schwarz", hue: 0, frequency: 196.0, one: "ein schwarzes", many: "schwarze")
         }
     }
 
@@ -36,8 +38,8 @@ public enum LearnProblem: Error, Equatable, Sendable {
     public var text: String {
         switch self {
         case .nothing: "Ich sehe kein Teil."
-        case .tooMany(let n): "Ich sehe \(numberWord(n)) Farben. Mehr als vier kann ich nicht auseinanderhalten."
-        case .unknown: "Eine Farbe kenne ich nicht. Rot, gelb, grün und blau gehen."
+        case .tooMany(let n): "Ich sehe \(numberWord(n)) bunte Farben. Mehr als vier kann ich nicht auseinanderhalten."
+        case .unknown: "Eine Farbe kenne ich nicht. Rot, gelb, grün, blau, weiß und schwarz gehen."
         case .tooSimilar: "Zwei Farben sind sich zu ähnlich."
         }
     }
@@ -48,9 +50,16 @@ private let sameHue = 20.0
 /// Degrees: and all pieces of one colour lie within this, or the recognition would lose some of them
 private let widest = 30.0
 
-/// Any number of pieces in one to four colours, whatever the players have at hand. Returns one entry per colour,
-/// in the order in which they first appear.
-public func learnColors(_ pieces: [Piece]) -> Result<[LearnedColor], LearnProblem> {
+/// Any number of pieces in one to four paints, whatever the players have at hand, and white and black ones, which bring
+/// their colour along. Returns one entry per colour: the paints in the order in which they first appear, then white and black.
+public func learnColors(_ all: [Piece]) -> Result<[LearnedColor], LearnProblem> {
+    let plain = [PieceColor.weiss, .schwarz].filter { c in all.contains { $0.color == c } }.map { LearnedColor(color: $0, hue: 0, saturation: 0) }
+    let paints = all.filter { $0.color?.isPlain != true }
+    if paints.isEmpty, !plain.isEmpty { return .success(plain) }
+    return learnPaints(paints).map { $0 + plain }
+}
+
+private func learnPaints(_ pieces: [Piece]) -> Result<[LearnedColor], LearnProblem> {
     guard !pieces.isEmpty else { return .failure(.nothing) }
     guard pieces.allSatisfy({ $0.hue.isFinite }) else { return .failure(.unknown) }
     // Hues form a circle, so the groups begin behind the widest gap
@@ -66,7 +75,7 @@ public func learnColors(_ pieces: [Piece]) -> Result<[LearnedColor], LearnProble
     }
     // A chain from orange over amber to yellow is no colour
     for g in groups where hueDifference(pieces[g[0]].hue, pieces[g[g.count - 1]].hue) >= widest { return .failure(.tooSimilar) }
-    let all = PieceColor.allCases
+    let all = PieceColor.paints
     guard groups.count <= all.count else { return .failure(.tooMany(groups.count)) }
     groups.sort { $0.min()! < $1.min()! }
 

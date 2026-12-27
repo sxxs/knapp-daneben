@@ -14,9 +14,11 @@ final class BoardTests: XCTestCase {
 
     private func at(_ f: Field, _ p: Piece) -> Vec2 { let q = inScene(f.sheet, p.x, p.y); return Vec2(q.x, q.y) }
 
-    /// Distance of every thing to its piece, what is missing and what is too much
-    private func compare(_ f: Field, _ things: [Thing], _ seen: Sight) -> (off: [Double?], problems: [String]) {
-        var left = seen.pieces, off: [Double?] = [], problems: [String] = []
+    /// Distance of every thing to its piece, what is missing and what is too much. White and black spots where no such piece
+    /// is in the game are counted apart: the game leaves them out as soon as the pattern is stored.
+    private func compare(_ f: Field, _ things: [Thing], _ seen: Sight) -> (off: [Double?], problems: [String], spots: Int) {
+        let plain = things.contains { color($0)?.isPlain == true }
+        var left = seen.pieces.filter { plain || $0.color?.isPlain != true }, off: [Double?] = [], problems: [String] = []
         for t in things {
             let k = left.indices.filter { left[$0].color == color(t) && distance(at(f, left[$0]), place(t)) < 2 }
                 .min { distance(at(f, left[$0]), place(t)) < distance(at(f, left[$1]), place(t)) }
@@ -24,7 +26,7 @@ final class BoardTests: XCTestCase {
         }
         problems += left.map { "\($0.color?.rawValue ?? "?") wrong at \(Int($0.x))|\(Int($0.y))" }
         if seen.blocked { problems.append("blocked") }
-        return (off, problems)
+        return (off, problems, plain ? 0 : seen.pieces.filter { $0.color?.isPlain == true }.count)
     }
 
     func testPlane() throws {
@@ -70,15 +72,47 @@ final class BoardTests: XCTestCase {
     }
 
     func testPieces() {
-        let all = sideBySide(100) { i -> (off: [Double?], problems: [String]) in
-            let (s, _) = scene(3, i, pieces: 2 + i % 3), f = s.field, eyes = FrameEyes(image: s.picture(seed: i), depth: s.depth(seed: i), view: SheetView(sheet: f.sheet, camera: s.camera.pose), field: f, look: s.learnt(f))
-            let c = compare(f, s.things, eyes.look(colors: f.learned, settings: settings))
-            return (c.off, c.problems.map { "\(i): \($0)" })
+        let all = sideBySide(100) { i -> (off: [Double?], problems: [String], spots: Int, early: Int, blind: Int) in
+            let (s, _) = scene(3, i, pieces: 2 + i % 3), f = s.field, view = SheetView(sheet: f.sheet, camera: s.camera.pose), image = s.picture(seed: i), depth = s.depth(seed: i)
+            func see(_ look: TableLook?) -> (off: [Double?], problems: [String], spots: Int) {
+                compare(f, s.things, FrameEyes(image: image, depth: depth, view: view, field: f, look: look).look(colors: f.learned, settings: settings))
+            }
+            let c = see(s.learnt(f))
+            return (c.off, c.problems.map { "\(i): \($0)" }, c.spots, see(nil).spots, compare(f, s.things, FrameEyes(image: image, depth: nil, view: view, field: f, look: s.learnt(f)).look(colors: f.learned, settings: settings)).spots)
         }
+        let spots = all.reduce(0) { $0 + $1.spots }, early = all.reduce(0) { $0 + $1.early }, blind = all.reduce(0) { $0 + $1.blind }
+        print("white spots of light taken for pieces, 100 pictures: \(spots), before the table is learned \(early), without depth \(blind)")
+        XCTAssertLessThanOrEqual(spots, 1); XCTAssertLessThanOrEqual(early, 1); XCTAssertLessThanOrEqual(blind, 6)
         let off = all.flatMap(\.off).compactMap { $0 }, problems = all.flatMap(\.problems)
         print(String(format: "pieces on wood: %d in 100 pictures, off by median %.2f, worst %.2f cm;", all.flatMap(\.off).count, median(off), off.max()!), "problems \(problems)")
         XCTAssertLessThan(median(off), 0.2); XCTAssertLessThan(off.max()!, 0.9)
         XCTAssertLessThanOrEqual(problems.count, 4)
+    }
+
+    /// White and black ones among the others, known before any colour is learned. In the light of a window on the lacquer the
+    /// wood itself is white; there a white piece may be missed.
+    func testWhiteAndBlack() {
+        let all = sideBySide(100) { i -> (off: [Double], missed: [String], shine: Int, wrong: [String]) in
+            var (s, random) = scene(9, i, pieces: 0)
+            s.things = s.scatter(&random, 2 + i % 3, colors: [.weiss, .schwarz, .weiss, .schwarz, .rot, .blau])
+            let f = s.field, look = s.learnt(f), cells = look.reference()!.cells
+            let eyes = FrameEyes(image: s.picture(seed: i), depth: s.depth(seed: i), view: SheetView(sheet: f.sheet, camera: s.camera.pose), field: f, look: look)
+            let seen = eyes.look(colors: f.learned, settings: settings), c = compare(f, s.things, seen)
+            let early = eyes.look(colors: nil, settings: settings).pieces.filter { $0.color != nil }.count, late = seen.pieces.filter { $0.color!.isPlain }.count
+            /// Whether the wood at the foot of a thing is nearly white
+            func shines(_ t: Thing) -> Bool {
+                let p = place(t), o = inScene(f.sheet, 0, 0), x = inScene(f.sheet, 1, 0), y = inScene(f.sheet, 0, 1), dx = p.x - o.x, dy = p.y - o.y
+                let w = cells.light[cells.nearest(dx * (x.x - o.x) + dy * (x.y - o.y), dx * (y.x - o.x) + dy * (y.y - o.y))]
+                return pow(Double(w.min() / w.max()), 1 / 2.2) > 0.7
+            }
+            let gone = zip(s.things, c.off).filter { $1 == nil }.map(\.0)
+            return (c.off.compactMap { $0 }, gone.filter { !shines($0) }.map { "\(i): \(color($0)!)" }, gone.filter(shines).count,
+                    c.problems.filter { !$0.hasSuffix("missed") }.map { "\(i): \($0)" } + (early == late ? [] : ["\(i): \(early) before learning, \(late) after"]))
+        }
+        let off = all.flatMap(\.off), missed = all.flatMap(\.missed), wrong = all.flatMap(\.wrong), shine = all.reduce(0) { $0 + $1.shine }
+        print(String(format: "white and black on wood: %d found in 100 pictures, off by median %.2f, worst %.2f cm;", off.count, median(off), off.max()!), "\(shine) missed in a reflection, elsewhere \(missed), wrong \(wrong)")
+        XCTAssertLessThan(median(off), 0.25); XCTAssertLessThan(off.max()!, 1.2)
+        XCTAssertLessThanOrEqual(missed.count, 12); XCTAssertLessThanOrEqual(shine, 20); XCTAssertLessThanOrEqual(wrong.count, 1)
     }
 
     /// Measured plane, found marks, learned look, and a phone that was touched before the copy: the errors of all steps
@@ -90,7 +124,7 @@ final class BoardTests: XCTestCase {
                   case let marks = findMarks(s.picture([], seed: 300 + i), camera: pose, plane: plane, settings: settings), marks.count >= 4,
                   case .success(let f) = placeField(marks: Array(marks.prefix(4)), camera: pose, plane: plane), f.learned != nil else { return ([], [], ["\(i): no field"]) }
             let look = s.learnt(f)
-            func see(_ n: Int) -> (off: [Double?], problems: [String]) {
+            func see(_ n: Int) -> (off: [Double?], problems: [String], spots: Int) {
                 compare(f, s.things, FrameEyes(image: s.picture(seed: 7 * i + n), depth: s.depth(seed: i + n), view: SheetView(sheet: f.sheet, camera: s.camera.pose), field: f, look: look).look(colors: f.learned, settings: settings))
             }
             let first = see(0)

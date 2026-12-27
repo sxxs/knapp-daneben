@@ -31,10 +31,10 @@ public struct Field: Equatable, Sendable {
 
     /// The colours of the marks, if there is one of each: then nobody has to teach them
     public var learned: [LearnedColor]? {
-        let all = PieceColor.allCases.compactMap { c in
+        let all = PieceColor.paints.compactMap { c in
             marks.filter { $0.color == c }.count == 1 ? marks.first { $0.color == c }.map { LearnedColor(color: c, hue: $0.hue, saturation: $0.saturation) } : nil
         }
-        return all.count == PieceColor.allCases.count ? all : nil
+        return all.count == PieceColor.paints.count ? all : nil
     }
 
     /// The same field with another front edge: after one quarter the one on the right, after two the one at the back

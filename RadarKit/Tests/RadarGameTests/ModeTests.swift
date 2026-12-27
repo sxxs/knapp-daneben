@@ -51,6 +51,33 @@ final class ModeTests: GameTable {
         XCTAssertEqual(game.learned?.map(\.color), [.rot, .blau])
     }
 
+    /// The marks have taught the four paints. White dice are played all the same.
+    func testWhiteAndBlackAfterTheMarks() {
+        _ = game.sheetPlaced(now: now, size: .landscape, learned: PieceColor.paints.map { LearnedColor(color: $0, hue: ColorInfo.of($0).hue, saturation: 0.7) })
+        run(1.5)
+        XCTAssertEqual(game.phase, .pattern)
+        let pattern = [P(.weiss, 5, 5), P(.weiss, 20, 5), P(.schwarz, 12, 15)]
+        XCTAssertEqual(spoken(store(pattern)), ["Gemerkt: zwei weiße, ein schwarzes."])
+        clear()
+        change(put(pattern, 2, 25, 6))
+        run(3)
+        XCTAssertEqual(game.verdict?.items.filter { !$0.hit }.map(\.color), [.schwarz])
+        change(pattern)
+        XCTAssertTrue(spoken(run(3)).contains { $0.contains("richtig") } || game.phase == .pattern)
+    }
+
+    /// A light on the lacquer looks like something white
+    func testAWhiteSpotDoesNotDisturbARoundWithoutWhite() {
+        begin(.rebuild, 1)
+        store(far)
+        change([P(.weiss, 10, 10)])
+        run(1.5)
+        XCTAssertEqual(game.phase, .rebuild)
+        change(far + [P(.weiss, 10, 10)])
+        run(3)
+        XCTAssertEqual(game.phase, .pattern, "won")
+    }
+
     func testOneColourIsEnoughForARound() {
         _ = game.sheetPlaced(now: now, size: .landscape)
         run(1.5)

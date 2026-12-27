@@ -104,7 +104,7 @@ extension Setup {
     }
 
     /// Pieces that stand free: not behind one another nor behind a mark
-    func scatter(_ random: inout SceneRandom, _ count: Int) -> [Thing] {
+    func scatter(_ random: inout SceneRandom, _ count: Int, colors: [PieceColor] = PieceColor.paints) -> [Thing] {
         var out: [Thing] = []
         let outline = Outline(corners), cam = camera.position
         var tries = 0
@@ -115,7 +115,7 @@ extension Setup {
             let a = atan2(x - cam.x, y - cam.y), far = hypot(x - cam.x, y - cam.y)
             if out.map(place).contains(where: { abs(atan2($0.x - cam.x, $0.y - cam.y) - a) * far < 2.4 }) { continue }
             if marks.map(place).contains(where: { hypot($0.x - x, $0.y - y) < 3 || abs(atan2($0.x - cam.x, $0.y - cam.y) - a) * far < 2 }) { continue }
-            let id = PieceColor.allCases[Int(random.next() * 4)]
+            let id = colors[Int(random.next() * Double(colors.count))]
             out.append(random.next() < 0.5 ? .die(id, x, y, turn: random.next(0, 1.5), size: random.next(1.2, 1.7)) : .pawn(id, x, y, height: random.next(2.3, 3)))
         }
         return out

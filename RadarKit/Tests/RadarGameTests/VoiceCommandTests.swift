@@ -56,8 +56,8 @@ final class VoiceCommandTests: XCTestCase {
         XCTAssertEqual(counts("merken", 0.5), true)
         XCTAssertEqual(counts("merken", 0.49), false)
         XCTAssertEqual(counts("noch mal", 0), false)
-        XCTAssertEqual(counts("neues Muster", 0.79), false)
-        XCTAssertEqual(counts("neues Muster", 0.8), true)
+        XCTAssertEqual(counts("neues Muster", 0.69), false)
+        XCTAssertEqual(counts("neues Muster", 0.7), true)
         // The weakest word of the command decides, not the politeness round it
         let words = [HeardWord("neues", confidence: 0.95, at: 0, duration: 0.3), HeardWord("Muster", confidence: 0.6, at: 0.3, duration: 0.4), HeardWord("bitte", confidence: 0.2, at: 0.7, duration: 0.3)]
         XCTAssertEqual(command(in: words), HeardCommand(command: .newPattern, confidence: 0.6))
@@ -68,6 +68,30 @@ final class VoiceCommandTests: XCTestCase {
     func testSeveralWordsInOnePiece() {
         XCTAssertEqual(command(in: [HeardWord("neues Muster ", confidence: 0.85, at: 1, duration: 0.9)])?.command, .newPattern)
         XCTAssertEqual(command(in: [HeardWord("noch mal", confidence: 0.85, at: 1, duration: 0.6)])?.command, .again)
+    }
+
+    /// As SpeechTranscriber delivers it: whole sentences, and the silence belongs to the words
+    func testSentencesWithoutGaps() {
+        func heard(_ list: (String, Double, Double)...) -> [HeardWord] {
+            var t = 0.0
+            return list.map { text, confidence, duration in
+                defer { t += duration }
+                return HeardWord(text, confidence: confidence, at: t, duration: duration)
+            }
+        }
+        XCTAssertEqual(command(in: heard((" okay.", 0.7, 0.4), (" Merken.", 0.82, 1), (" Merken.", 0.59, 2.1))), HeardCommand(command: .remember, confidence: 0.59))
+        XCTAssertEqual(command(in: heard((" Merken..", 0.59, 1.7), (" Neues", 0.95, 0.4), (" Muster.", 0.99, 0.8)))?.command, .newPattern)
+        XCTAssertNil(command(in: heard((" schön.", 0.9, 0.5), (" Neues", 0.95, 0.4), (" Muster.", 0.99, 0.8))), "no pause before it")
+        XCTAssertNil(command(in: heard((" Das", 1, 0.2), (" muss", 1, 0.2), (" ich", 1, 0.1), (" mir", 1, 0.2), (" merken.", 1, 1.5))))
+        XCTAssertNil(command(in: heard((" Neues", 0.95, 0.4), (" Muster.", 0.99, 0.8), (" Yes,", 0.6, 2.5))))
+        XCTAssertEqual(command(in: heard((" Nochmal.", 0.96, 1.3)))?.command, .again)
+        // The silence before a sentence belongs to its first word
+        XCTAssertEqual(command(in: heard(("Neues", 0.95, 1.3), (" Muster.", 0.96, 0.9)))?.command, .newPattern)
+        XCTAssertEqual(command(in: heard((" schön.", 0.9, 0.5), (" Neues", 0.95, 1.6), (" Muster.", 0.99, 0.8)))?.command, .newPattern)
+        XCTAssertEqual(command(in: heard(("Noch", 0.99, 1.3), (" mal.", 0.87, 1.1)))?.command, .again)
+        // It imagines an English word in the silence behind
+        XCTAssertEqual(command(in: heard(("Merken.", 0.79, 1.9), (" you", 0.5, 0.3))), HeardCommand(command: .remember, confidence: 0.79))
+        XCTAssertEqual(mayEndInCommand("Hilfe! you"), .help)
     }
 
     func testWithoutTimesNothingIsTornApart() {

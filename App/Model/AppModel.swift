@@ -575,7 +575,8 @@ final class AppModel {
         }
         if before == .colors, new.phase == .pattern, let learned = new.learned {
             show(new.live?.pieces.compactMap { p in
-                learned.min { hueGap($0.hue, p.hue) < hueGap($1.hue, p.hue) }.map { .init(color: $0.color, x: p.x, y: p.y) }
+                if let c = p.color, c.isPlain { return .init(color: c, x: p.x, y: p.y) }
+                return learned.filter { !$0.color.isPlain }.min { hueGap($0.hue, p.hue) < hueGap($1.hue, p.hue) }.map { .init(color: $0.color, x: p.x, y: p.y) }
             } ?? [], clock)
         } else if before != new.phase, new.phase == .clearing || new.phase == .theft, !new.proving, let pattern = new.pattern {
             show(pattern.compactMap { p in p.color.map { .init(color: $0, x: p.x, y: p.y) } }, clock)

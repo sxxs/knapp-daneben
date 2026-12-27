@@ -267,7 +267,7 @@ final class Witness {
         let groups = (PieceColor.allCases.map { Optional($0) } + [nil]).compactMap { color -> String? in
             let n = sight.pieces.filter { $0.color == color }.count
             // gelb and gruen begin with the same letter
-            return n == 0 ? nil : "\(color.map { $0 == .gruen ? "gn" : $0 == .gelb ? "ge" : String($0.rawValue.prefix(1)) } ?? "?")\(n)"
+            return n == 0 ? nil : "\(color.map { $0 == .gruen ? "gn" : $0 == .gelb ? "ge" : $0 == .schwarz ? "sw" : String($0.rawValue.prefix(1)) } ?? "?")\(n)"
         }
         return groups.isEmpty ? "leer" : groups.joined(separator: " ")
     }

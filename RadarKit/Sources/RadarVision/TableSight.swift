@@ -77,9 +77,10 @@ private func quantile(_ q: Double, _ px: [Int], _ values: [Float]) -> Float {
     return some[Int(q * Double(some.count - 1))]
 }
 
-/// `within` says for a point on the table (cm) whether it matters. `shades` nil: any colour is good.
+/// `within` says for a point on the table (cm) whether it matters. `shades` nil: any colour is good. `plain`: also white
+/// and black things; their pieces have a colour already.
 func lookAtTable(_ image: PixelImage, _ view: SheetView, _ box: Window, _ known: (ground: Ground, cells: Cells), relief: Relief?, shades: [Shade]?,
-                 settings: Settings, within: (_ u: Double, _ v: Double) -> Bool) -> TableSight {
+                 plain: Bool = false, settings: Settings, within: (_ u: Double, _ v: Double) -> Bool) -> TableSight {
     var canvas = Canvas(view, box, relief, inside: within)
     guard canvas.any else { return TableSight(blind: true) }
     let bw = box.width, bh = box.height, N = bw * bh, stride = image.width, limit = Float(settings.groundDistance)
@@ -237,12 +238,13 @@ func lookAtTable(_ image: PixelImage, _ view: SheetView, _ box: Window, _ known:
         for k in all { owner[k] = id }
         out.blobs.append(Blob(piece: piece, area: area, strength: Double(strong), id: id))
     }
-    out.covers = { blob, p, height in
+    if plain { addPlain(&out, &canvas, &owner, image, cells: cells, gain: gain, settings: settings) }
+    out.covers = { [owner] blob, p, height in
         guard let q = view.toImage(p.x, p.y, height) else { return false }
         let x = Int(q.x.rounded()) - box.x0, y = Int(q.y.rounded()) - box.y0
         return x >= 0 && y >= 0 && x < bw && y < bh && owner[y * bw + x] == blob.id
     }
-    out.bare = { blob in
+    out.bare = { [canvas] blob in
         let p = blob.piece, cam = view.cameraOnSheet, r = p.width / 2 + 0.7
         let front = atan2(cam.y - p.y, cam.x - p.x)
         var seen = 0, bare = 0
@@ -300,8 +302,9 @@ struct Region {
 func detectOnTable(_ image: PixelImage, _ view: SheetView, _ field: Field, _ look: TableLook?, _ relief: Relief?, _ colors: [LearnedColor]?, _ settings: Settings) -> Sight {
     let region = Region(field, view, grow: 1.5), box = region.window(view, field.outline)
     guard let known = look?.reference() ?? TableLook.guess(image, view) else { return Sight(raised: true) }
-    let shades = colors.map { $0.map { Shade(hue: $0.hue, saturation: $0.saturation) } }
-    let seen = lookAtTable(image, view, box, known, relief: relief, shades: shades, settings: settings, within: region.holds)
+    let paints = colors?.filter { !$0.color.isPlain }
+    let shades = paints.map { $0.map { Shade(hue: $0.hue, saturation: $0.saturation) } }
+    let seen = lookAtTable(image, view, box, known, relief: relief, shades: shades, plain: true, settings: settings, within: region.holds)
     // A field out of the picture must not look like an empty one
     if seen.blind { return Sight(raised: true) }
 
@@ -317,14 +320,14 @@ func detectOnTable(_ image: PixelImage, _ view: SheetView, _ field: Field, _ loo
     }
     var free = seen.blobs.filter { b in !field.marks.contains { off(b, $0) < settings.markRadius } }
     for m in field.marks where !seen.blobs.contains(where: { off($0, m) < settings.markRadius }) {
-        guard m.saturation > 0, let k = free.indices.filter({ off(free[$0], m) < strayed && hueDifference(free[$0].piece.hue, m.hue) < settings.hueTolerance })
+        guard m.saturation > 0, let k = free.indices.filter({ free[$0].piece.color == nil && off(free[$0], m) < strayed && hueDifference(free[$0].piece.hue, m.hue) < settings.hueTolerance })
             .min(by: { off(free[$0], m) < off(free[$1], m) }), !hidden(m, free[k]) else { continue }
         free.remove(at: k)
     }
     let outline = Outline(field.outline)
     var pieces = free.filter { outline.inner($0.piece.x, $0.piece.y) >= -slack }.map { b in
         var p = b.piece
-        if let colors { p.color = colors.min { hueDifference($0.hue, p.hue) < hueDifference($1.hue, p.hue) }?.color }
+        if p.color == nil, let paints { p.color = paints.min { hueDifference($0.hue, p.hue) < hueDifference($1.hue, p.hue) }?.color }
         return p
     }
     // The sunny side of a piece may have another hue than the rest of it

@@ -16,7 +16,12 @@ public struct Vec3: Equatable, Codable, Sendable {
 }
 
 public enum PieceColor: String, CaseIterable, Codable, Sendable {
-    case rot, gelb, gruen, blau
+    case rot, gelb, gruen, blau, weiss, schwarz
+
+    /// Those that are told by their hue, which has to be learned
+    public static let paints: [PieceColor] = [.rot, .gelb, .gruen, .blau]
+    /// White and black: known without learning, and never the colour of a mark
+    public var isPlain: Bool { self == .weiss || self == .schwarz }
 }
 
 /// Interleaved RGBA, 8 bit, gamma-coded sRGB as it comes from the camera
@@ -68,7 +73,7 @@ public struct SheetSize: Equatable, Codable, Sendable {
 
 /// One coloured thing on the sheet
 public struct Piece: Equatable, Codable, Sendable {
-    /// nil before the colours are learned
+    /// nil before the colours are learned, unless it is white or black
     public var color: PieceColor?
     /// foot point on the sheet, cm
     public var x, y: Double

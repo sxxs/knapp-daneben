@@ -118,6 +118,8 @@ private func paint(_ c: PieceColor) -> V {
     case .gelb: return V(0.9, 0.68, 0.04)
     case .gruen: return V(0.04, 0.42, 0.12)
     case .blau: return V(0.05, 0.14, 0.6)
+    case .weiss: return V(0.82, 0.8, 0.72)
+    case .schwarz: return V(0.025, 0.025, 0.028)
     }
 }
 private let skin = V(0.72, 0.45, 0.33), pipWhite = V(0.85, 0.85, 0.85)
@@ -217,6 +219,7 @@ private func shapes(_ things: [Thing], _ board: Board? = nil) -> [Shape] {
             // Real ones: big white pips on red, black ones on yellow
             if real, color == .rot { die.pipSize = 0.13 }
             if real, color == .gelb { die.pip = V(0.03, 0.03, 0.03); die.pipSize = 0.08 }
+            if color == .weiss { die.pip = V(0.03, 0.03, 0.03) }
             return [die]
         case let .pawn(color, x, y, height):
             let h = height * 0.72, p = paint(color)
