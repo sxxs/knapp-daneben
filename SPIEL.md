@@ -1,6 +1,6 @@
 # Knapp daneben: Spielregeln und Entscheidungen
 
-Stand: Version 0.6.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+Stand: Version 0.7.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
 
 ## Gebaut
 
@@ -23,7 +23,7 @@ Stand: Version 0.6.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt,
 ### Farben
 
 - Gelernt wird, was da liegt: eine bis vier bunte Farben, beliebig viele Teile. Vier Farben erkennt die App von selbst, bei weniger tippt jemand, denn es könnten noch Teile kommen.
-- **Weiß und Schwarz** gehen ohne Lernen, auch wenn die Hütchen die bunten Farben schon verraten haben. Weiße Teile sieht die App nur auf dem bloßen Tisch, nicht auf Papier. Als Ecken taugen nur bunte Teile.
+- **Weiß und Schwarz** gehen ohne Lernen, auch wenn die Hütchen die bunten Farben schon verraten haben. Weiße Teile sieht die App nur auf dem bloßen Tisch, nicht auf Papier. Auch als Ecken gehen sie, einzeln oder alle vier. Dann muss man die bunten Farben einmal zeigen, denn ohne vier bunte Ecken kennt die App sie nicht.
 - Liegt im Muster nichts Weißes oder Schwarzes, übergeht die App solche Flecken beim Nachbauen: Es sind eher Spiegelungen.
 - Teile mit weniger als 20° Abstand im Farbton gelten als gleiche Farbe. Lila kennt die App nicht.
 - Mehrere gleiche Teile klingen gleich, von links nach rechts. Beim Verschieben klingt nur das bewegte, der Ring im Bild zeigt es.

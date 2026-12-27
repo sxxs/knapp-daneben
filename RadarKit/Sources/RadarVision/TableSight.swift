@@ -320,7 +320,7 @@ func detectOnTable(_ image: PixelImage, _ view: SheetView, _ field: Field, _ loo
     }
     var free = seen.blobs.filter { b in !field.marks.contains { off(b, $0) < settings.markRadius } }
     for m in field.marks where !seen.blobs.contains(where: { off($0, m) < settings.markRadius }) {
-        guard m.saturation > 0, let k = free.indices.filter({ free[$0].piece.color == nil && off(free[$0], m) < strayed && hueDifference(free[$0].piece.hue, m.hue) < settings.hueTolerance })
+        guard m.saturation > 0 || m.color?.isPlain == true, let k = free.indices.filter({ off(free[$0], m) < strayed && m.mayBe(free[$0].piece, settings) })
             .min(by: { off(free[$0], m) < off(free[$1], m) }), !hidden(m, free[k]) else { continue }
         free.remove(at: k)
     }

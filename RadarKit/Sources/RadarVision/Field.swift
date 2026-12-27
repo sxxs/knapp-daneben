@@ -15,6 +15,13 @@ public struct Mark: Codable, Equatable, Sendable {
     public init(at: Vec2, color: PieceColor? = nil, hue: Double = 0, saturation: Double = 0, height: Double? = nil) {
         self.at = at; self.color = color; self.hue = hue; self.saturation = saturation; self.height = height
     }
+
+    /// Whether a thing on the table has its colour. Of a mark that was set by hand nothing is known, so it may be any thing.
+    func mayBe(_ p: Piece, _ settings: Settings) -> Bool {
+        if let color, color.isPlain { return p.color == color }
+        if saturation <= 0 { return true }
+        return p.color?.isPlain != true && hueDifference(p.hue, hue) <= settings.hueTolerance
+    }
 }
 
 public struct Field: Equatable, Sendable {
@@ -36,6 +43,9 @@ public struct Field: Equatable, Sendable {
         }
         return all.count == PieceColor.paints.count ? all : nil
     }
+
+    /// Four marks of four colours, white and black among them, tell which edge is which wherever the field turns up
+    public var tellsFront: Bool { marks.count == 4 && Set(marks.compactMap(\.color)).count == 4 }
 
     /// The same field with another front edge: after one quarter the one on the right, after two the one at the back
     public func turned(_ quarters: Int) -> Field {

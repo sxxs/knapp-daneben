@@ -27,6 +27,10 @@ private enum Search {
     static let usual = 1120.0
     /// So much of what is right before and beside it has to be bare table
     static let bare = 0.6
+    /// What a white or black thing counts beside one with a colour
+    static let plain = 0.4
+    /// The palest real mark on a real table had 0.3
+    static let faint = 0.25
 }
 
 /// Name of a paint by its hue: the middles between the hues where RadarGame starts learning
@@ -55,7 +59,7 @@ public func findMarks(_ image: PixelImage, camera: CameraPose, plane: TablePlane
 
     var cells = Cells(x0: 0, y0: 0, cell: 1.6, cols: Int(2 * reach / 1.6), rows: Int(1.5 * reach / 1.6))
     guard let ground = cells.learn(image, view, leavingOut: [], far: reach) else { return [] }
-    let seen = lookAtTable(image, view, Window(view, around: [nil]), (ground, cells.withoutPieces().filled()), relief: nil, shades: nil, settings: settings) { u, v in
+    let seen = lookAtTable(image, view, Window(view, around: [nil]), (ground, cells.withoutPieces().filled()), relief: nil, shades: nil, plain: true, settings: settings) { u, v in
         (u - cam.x) * (u - cam.x) + (v - cam.y) * (v - cam.y) <= reach * reach
     }
     var found = seen.blobs.compactMap { b -> (mark: MarkSeen, at: Vec2)? in
@@ -66,9 +70,10 @@ public func findMarks(_ image: PixelImage, camera: CameraPose, plane: TablePlane
         // What seems to stand far away may as well be something behind the table
         let dx = p.x - cam.x, dy = p.y - cam.y
         let away: Double = 50 / max(50, (dx * dx + dy * dy).squareRoot())
-        let paint: Double = min(1, b.strength / 15), size: Double = min(1, b.area / 1.2)
+        // White and black have no strength; what light may have painted there is worth a little less than real paint
+        let paint: Double = p.color == nil ? min(1, b.strength / 15) : Search.plain, size: Double = min(1, b.area / 1.2)
         let score: Double = paint * bare * size * away * away * away
-        return (MarkSeen(foot: at, color: paintName(p.hue), hue: p.hue, saturation: p.saturation, width: p.width, height: p.height, score: score), Vec2(p.x, p.y))
+        return (MarkSeen(foot: at, color: p.color ?? paintName(p.hue), hue: p.hue, saturation: p.saturation, width: p.width, height: p.height, score: score), Vec2(p.x, p.y))
     }
     found.sort { $0.mark.score > $1.mark.score }
     guard found.count > 4 else { return found.map(\.mark) }
@@ -86,7 +91,8 @@ public func findMarks(_ image: PixelImage, camera: CameraPose, plane: TablePlane
             twice += a.x * b.y - b.x * a.y
         }
         let area = abs(twice / 2)
-        let colors = Set(pick.map { found[$0].mark.color }).count
+        // White and black get nothing for being another colour: they may as well be pieces of the round. Nor does a faint trace.
+        let colors = Set(pick.map { found[$0].mark }.filter { $0.score >= Search.faint }.compactMap(\.color).filter { !$0.isPlain }).count
         // Whatever else stands there should stand inside
         let shape = Outline(q.reversed()) // `ring` counts the other way round where y points away
         var value: Double = 0.35 * Double(colors) + 0.15 * min(1, area / Search.usual)
@@ -156,9 +162,12 @@ struct MarkCheck {
         guard marks.count == 4, let known = look?.reference() ?? TableLook.guess(image, view) else { return }
         let region = Region(field, view, grow: Shift.reach), box = region.window(view, field.outline)
         var shades: [Shade]? = []
-        for m in marks where shades?.contains(where: { hueDifference($0.hue, m.hue) < 15 }) == false { shades?.append(Shade(hue: m.hue, saturation: m.saturation)) }
-        if marks.contains(where: { $0.saturation <= 0 }) { shades = nil }
-        let seen = lookAtTable(image, view, box, known, relief: nil, shades: shades, settings: settings) { u, v in
+        let painted = marks.filter { $0.color?.isPlain != true }
+        for m in painted where shades?.contains(where: { hueDifference($0.hue, m.hue) < 15 }) == false { shades?.append(Shade(hue: m.hue, saturation: m.saturation)) }
+        if painted.contains(where: { $0.saturation <= 0 }) { shades = nil }
+        // One that was set by hand may be white, too
+        let plain = shades == nil || painted.count < marks.count
+        let seen = lookAtTable(image, view, box, known, relief: nil, shades: shades, plain: plain, settings: settings) { u, v in
             // Only around the marks: the middle of the field does not matter here
             marks.contains { m in
                 let p = Vec2(region.cam.x + (u - region.cam.x) * region.pull, region.cam.y + (v - region.cam.y) * region.pull)
@@ -166,7 +175,7 @@ struct MarkCheck {
             }
         }
         let near = marks.map { m in
-            seen.blobs.filter { (shades == nil || hueDifference($0.piece.hue, m.hue) <= settings.hueTolerance) && gap(Vec2($0.piece.x, $0.piece.y), m.at) <= Shift.reach }
+            seen.blobs.filter { m.mayBe($0.piece, settings) && gap(Vec2($0.piece.x, $0.piece.y), m.at) <= Shift.reach }
                 .map { Vec2($0.piece.x, $0.piece.y) }
         }
         for i in 0..<4 { if off[i] != nil { off[i] = near[i].map { gap($0, marks[i].at) }.min() ?? .infinity } }

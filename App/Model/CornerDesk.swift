@@ -53,7 +53,7 @@ final class CornerDesk {
         return ways.isEmpty ? found.turned(quarters) : ways[quarters % ways.count]
     }
     /// The place in the room or four marks of different colours tell where the front edge was
-    private var knowsFront: Bool { kept.map { !$0.lost || ($0.field.learned != nil && found?.learned != nil) } ?? false }
+    private var knowsFront: Bool { kept.map { !$0.lost || ($0.field.tellsFront && found?.tellsFront == true) } ?? false }
     /// All ways in which the waiting round could lie on what was found
     private var ways: [Field] {
         guard let kept, let found else { return [] }
@@ -409,7 +409,7 @@ final class CornerDesk {
         }
         if let found {
             if kept != nil { return "Sitzen die vier Ecken, geht die Runde weiter." }
-            return marks && found.learned == nil ? "\(fits) Mit vier verschiedenen Farben sparst du dir das Farbenlernen." : fits
+            return marks && found.learned == nil ? "\(fits) Mit vier bunten Farben sparst du dir das Farbenlernen." : fits
         }
         if let obstacle { return obstacle.advice }
         if stuck {
@@ -419,7 +419,7 @@ final class CornerDesk {
         }
         if marks {
             return kept != nil ? "Alle vier Hütchen ins Bild. Die Teile dürfen liegen bleiben."
-                : "Stell vier bunte Hütchen oder Würfel als Ecken auf den Tisch, am besten in vier Farben."
+                : "Stell vier Hütchen oder Würfel als Ecken auf den Tisch, am besten in vier bunten Farben. Weiß und Schwarz gehen auch."
         }
         // Pieces in the corners lead the search astray, elsewhere they do no harm
         return kept != nil ? "Alle vier Ecken ins Bild. Die Teile dürfen liegen bleiben, nur nicht in den Ecken."

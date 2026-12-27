@@ -11,7 +11,7 @@ struct HowToView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var large = 44.0
 
     private static let steps: [(title: String, text: String)] = [
-        ("Feld abstecken", "Stell vier Hütchen oder Würfel als Ecken auf den Tisch, am besten ein rotes, gelbes, grünes und blaues. Dann kennt die App die Farben gleich. Ein Blatt Papier geht auch."),
+        ("Feld abstecken", "Stell vier Hütchen oder Würfel als Ecken auf den Tisch, am besten ein rotes, gelbes, grünes und blaues. Dann kennt die App die Farben gleich. Weiß, Schwarz oder ein Blatt Papier gehen auch."),
         ("iPhone hinstellen", "Stell das iPhone in ein Glas oder lehn es daran, hochkant oder quer. Die Kamera muss alle vier Ecken sehen. Danach nicht mehr verschieben."),
         ("Muster legen", "Leg zwei Teile in das Feld, Würfel oder Hütchen, und tippe auf „Merken“. Die App merkt sich, wo sie liegen. Dann räumst du ab."),
         ("Nachbauen", "Jemand anderes baut das Muster aus dem Gedächtnis nach. Hand weg, und die App prüft von selbst. Danach klingen nur die Teile, die sich bewegt haben."),

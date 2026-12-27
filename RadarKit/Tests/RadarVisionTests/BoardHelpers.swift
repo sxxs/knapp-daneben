@@ -19,7 +19,8 @@ struct Setup {
         let view = trueView(camera), seen = findMarks(picture([], seed: 77), camera: camera.pose, plane: truePlane, settings: settings)
         guard case .success(let f) = placeField(marks: zip(corners, marks).map { p, m in
             let at = view.toImage(p.x, p.y)!, usual: [PieceColor: Double] = [.rot: 0, .gelb: 50, .gruen: 135, .blau: 220]
-            var mark = MarkSeen(foot: at, color: color(m), hue: usual[color(m)!]!, saturation: 0.8)
+            let plain = color(m)!.isPlain
+            var mark = MarkSeen(foot: at, color: color(m), hue: usual[color(m)!] ?? 0, saturation: plain ? 0 : 0.8)
             if let found = seen.first(where: { distance($0.foot, at) < 25 && $0.color == mark.color }) { (mark.hue, mark.saturation, mark.height) = (found.hue, found.saturation, found.height) }
             return mark
         }, camera: camera.pose, plane: truePlane) else { fatalError("no field") }

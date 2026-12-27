@@ -71,6 +71,45 @@ final class BoardTests: XCTestCase {
         XCTAssertLessThan(off.max()!, 0.8)
     }
 
+    /// White and black dice and pawns as marks, alone and among others. `scene` has painted ones only.
+    func testWhiteAndBlackMarks() {
+        // In the light of a window a white mark is missed, so whole white fields are found only half of the time
+        let sets: [(name: String, colors: [PieceColor], least: Int)] = [("one white", [.weiss, .gruen, .blau, .rot], 32), ("one black", [.gelb, .schwarz, .blau, .rot], 37),
+                                                            ("two and two", [.weiss, .schwarz, .weiss, .schwarz], 23), ("all white", [.weiss, .weiss, .weiss, .weiss], 20),
+                                                            ("all black", [.schwarz, .schwarz, .schwarz, .schwarz], 35)]
+        for (name, colors, least) in sets {
+            let all = sideBySide(40) { i -> (off: [Double], problems: [String], shine: Bool, pieces: [String], count: Int) in
+                var random = SceneRandom(1000 * 21 + i), s = Setup(&random, i, colors: colors)
+                let pose = s.camera.pose, found = findMarks(s.picture(seed: i), camera: pose, plane: truePlane, settings: settings)
+                guard found.count >= 4, case .success(let f) = placeField(marks: Array(found.prefix(4)), camera: pose, plane: truePlane) else { return ([], ["\(i): \(found.count) found"], s.board.window != nil, [], 0) }
+                let off = f.outline.map { p in s.corners.map { distance(at(f, Piece(color: nil, x: p.x, y: p.y)), $0) }.min()! }
+                if off.max()! > 1 { return ([], [String(format: "%d: %.1f cm", i, off.max()!)], s.board.window != nil, [], 0) }
+                var problems = f.marks.compactMap(\.color).map(\.rawValue).sorted() == colors.map(\.rawValue).sorted() ? [] : ["\(i): colours \(f.marks.map { $0.color!.rawValue })"]
+
+                // Marks are no pieces, pieces are no marks, and the field notices when it has moved
+                let look = s.learnt(f), view = SheetView(sheet: f.sheet, camera: pose)
+                s.things = s.scatter(&random, 3, colors: PieceColor.allCases)
+                let image = s.picture(seed: i), eyes = FrameEyes(image: image, depth: s.depth(seed: i), view: view, field: f, look: look)
+                let shades = PieceColor.paints.map { c in LearnedColor(color: c, hue: [.rot: 0, .gelb: 50, .gruen: 135, .blau: 220][c]!, saturation: 0.8) }
+                let c = compare(f, s.things, eyes.look(colors: shades, settings: settings))
+                if eyes.drift() ?? 99 > 0.6 { problems.append("\(i): drift \(eyes.drift() ?? 99)") }
+                if realign(field: f, image: image, camera: pose, look: look) != nil { problems.append("\(i): corrected without need") }
+                var lost = f
+                lost.sheet = shifted(f.sheet, 1.5, 1.5)
+                if realign(field: lost, image: image, camera: pose, look: look) == nil { problems.append("\(i): not corrected") }
+                return (off, problems, s.board.window != nil, c.problems.map { "\(i): \($0)" }, s.things.count)
+            }
+            let off = all.flatMap(\.off), problems = all.flatMap(\.problems), pieces = all.flatMap(\.pieces)
+            print(String(format: "marks, %@: %d of 40 fields found, corners off by median %.2f, worst %.2f cm;", name, off.count / 4, median(off), off.max() ?? 0), "problems \(problems); \(pieces.count) of \(all.reduce(0) { $0 + $1.count }) pieces wrong: \(pieces)")
+            XCTAssertGreaterThanOrEqual(off.count / 4, least)
+            XCTAssertLessThan(off.max() ?? 99, 0.8)
+            XCTAssertLessThanOrEqual(pieces.count, 6)
+            // A field that is not found is searched again; one that is found has to be right
+            XCTAssertEqual(problems.filter { !$0.hasSuffix("found") && !$0.hasSuffix("cm") }, [])
+            XCTAssertLessThanOrEqual(problems.filter { $0.hasSuffix("cm") }.count, 2)
+        }
+    }
+
     func testPieces() {
         let all = sideBySide(100) { i -> (off: [Double?], problems: [String], spots: Int, early: Int, blind: Int) in
             let (s, _) = scene(3, i, pieces: 2 + i % 3), f = s.field, view = SheetView(sheet: f.sheet, camera: s.camera.pose), image = s.picture(seed: i), depth = s.depth(seed: i)
