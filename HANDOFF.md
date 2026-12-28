@@ -7,7 +7,8 @@ Reihenfolge zum Lesen: `CLAUDE.md`, `SPIEL.md` (Regeln, nächste Schritte), `PLA
 - Geräte: iPhone 17 Pro und 14 Pro. Beide haben LiDAR.
 - Die App ist aus `sxxs/misc-public`, Ordner `wuerfelradar/ios`, mit ihrer Historie hierher umgezogen. Dort wird sie nicht weitergeführt.
 - Gearbeitet wird direkt auf `main`.
-- Das Repo ist privat, bleibt aber so, dass man es öffnen könnte: keine Team-ID, keine Namen, keine Fotos mit Metadaten einchecken.
+- Das Repo ist öffentlich, Lizenz MIT. Keine Team-ID, keine Fotos mit Metadaten und keine Namen einchecken. Wer verantwortlich ist, steht nur in `LICENSE` und `docs/datenschutz.html`.
+- GitHub Pages liefert `docs/` aus `main` aus: Jeder Push, der dort etwas ändert, ist eine Veröffentlichung.
 - Kommentare und Commits englisch, Texte in der App deutsch.
 
 ## Bauen und prüfen

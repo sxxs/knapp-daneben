@@ -4,7 +4,7 @@ iPhone app (SwiftUI, ARKit). Read `SPIEL.md` (rules, decisions, next steps), `PL
 
 - Code comments and commits in English, all texts of the app in German
 - Work goes straight to `main`
-- Never commit a team ID (`DEVELOPMENT_TEAM` belongs into `Config/Local.xcconfig`), names, recorded sessions or pictures
+- Never commit a team ID (`DEVELOPMENT_TEAM` belongs into `Config/Local.xcconfig`), names (only `LICENSE` and `docs/datenschutz.html` say who is responsible), recorded sessions or pictures. The repository is public, and every push to `main` that touches `docs/` changes the web page
 - No network, no tracking, no third-party libraries
 - The rules live in `RadarKit/Sources/RadarGame` without any Apple framework and are tested there; `App/` stays thin
 - `Game` gets the time and the picture from outside. Everything it says or plays is an `Effect`

@@ -69,10 +69,10 @@ Die Seite liegt in `docs/`, veröffentlicht unter `https://sxxs.github.io/knapp-
 |---|---|
 | Datenschutzerklärung (Privacy Policy URL) | `https://sxxs.github.io/knapp-daneben/datenschutz.html` |
 | Marketing-URL | `https://sxxs.github.io/knapp-daneben/` |
-| Support-URL, erst für den App Store | dieselbe, sobald dort steht, wie man dich erreicht |
+| Support-URL, erst für den App Store | `https://sxxs.github.io/knapp-daneben/datenschutz.html#kontakt` |
 
 ## Datenschutz und Export
 
 - Datenschutzangaben: „Daten werden nicht erfasst“. Dasselbe steht in `App/PrivacyInfo.xcprivacy`. Protokolle verlassen das iPhone nur, wenn jemand sie teilt. TestFlight selbst schickt Abstürze und Rückmeldungen an den Entwickler, das ist Sache von Apple.
 - Verschlüsselung: keine. `ITSAppUsesNonExemptEncryption = NO` steht in `Config/Base.xcconfig`, darum fragt App Store Connect nicht nach.
-- Für den App Store fehlen noch Bildschirmfotos, Altersfreigabe, ein Verantwortlicher in der Datenschutzerklärung und ein Kontakt für Support. TestFlight braucht das nicht für interne Tester.
+- Für den App Store fehlen noch Bildschirmfotos und Altersfreigabe. TestFlight braucht das nicht für interne Tester.
