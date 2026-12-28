@@ -41,6 +41,13 @@ Die Demo endet mit Code 0 nur, wenn die Runde gewonnen ist und alle Proben unter
 4. `Wuerfelradar.xcodeproj` öffnen, Schema „Wuerfelradar“ und das iPhone wählen, starten. Meldet das iPhone einen nicht vertrauenswürdigen Entwickler: Einstellungen > Allgemein > VPN & Geräteverwaltung.
 5. Vor jedem Commit: `git diff` auf `DEVELOPMENT_TEAM` prüfen.
 
+## TestFlight
+
+Ablauf und Texte stehen in `TESTFLIGHT.md`. `werkzeug/testflight.sh` baut und prüft das Archiv, hochgeladen wird erst mit `--hochladen`.
+
+- Auf das iPhone kam bisher immer der Debug-Bau. Die Fassung aus TestFlight ist die erste im Release-Bau: mit Optimierung übersetzt, „Bilder mitschreiben“ von selbst aus. Zahlen zu Tempo und Wärme gelten nur für den Bau, in dem sie gemessen sind.
+- Sie ersetzt die Fassung aus Xcode und umgekehrt, Einstellungen und Protokolle bleiben. `protokolle-holen.sh` geht nur mit der Fassung aus Xcode.
+
 ## Geklärte Annahmen
 
 | Annahme | Ergebnis | Beleg |

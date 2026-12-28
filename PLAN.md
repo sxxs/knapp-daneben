@@ -69,7 +69,7 @@ Nicht dabei: Einspruch, Schwierigkeitsstufen, weitere Spielmodi, gedruckte Marke
   - `Log`: `Witness` beobachtet das Spiel, `Recorder` schreibt auf eigenen Warteschlangen
   - `Views`, `Sound`, `Demo`
 - `Wuerfelradar.xcodeproj`: von Hand geschrieben. Der Ordner `App/` ist synchronisiert, neue Dateien darin gehören von selbst zur App. Alle Einstellungen stehen in `Config/Base.xcconfig`.
-- `werkzeug/`: Protokolle holen (`protokolle-holen.sh`) und nachrechnen (`nachspiel/`), Anleitung in `LIESMICH.md`. `icon.swift` zeichnet das App-Icon
+- `werkzeug/`: Protokolle holen (`protokolle-holen.sh`) und nachrechnen (`nachspiel/`), Anleitung in `LIESMICH.md`. `icon.swift` zeichnet das App-Icon. `testflight.sh` archiviert, prüft und lädt auf Zuruf hoch, die Texte dafür stehen in `TESTFLIGHT.md`
 
 ## Lage des Felds
 

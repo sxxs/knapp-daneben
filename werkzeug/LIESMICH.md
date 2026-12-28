@@ -11,7 +11,7 @@ werkzeug/protokolle-holen.sh ~/Desktop/protokolle          # einziges gekoppelte
 werkzeug/protokolle-holen.sh ~/Desktop/protokolle <UDID>   # wenn es mehrere sind
 ```
 
-Das geht per Kabel oder WLAN, wenn Xcode die App installiert hat. Mit eigener Bundle-ID `WUERFELRADAR_ID=…` davorsetzen. Sonst teilt der Besitzer die Protokolle aus der App als Zip.
+Das geht per Kabel oder WLAN, wenn Xcode die App installiert hat. An die Fassung aus TestFlight kommt das Skript nicht heran, dort hilft nur das Teilen in der App. Mit eigener Bundle-ID `WUERFELRADAR_ID=…` davorsetzen. Sonst teilt der Besitzer die Protokolle aus der App als Zip.
 
 Probieren ohne iPhone: Die Demo auf dem Mac schreibt mit `-protokolle <Ordner>` genauso (siehe `../HANDOFF.md`).
 
@@ -114,4 +114,4 @@ Neue Felder dürfen dazukommen: Fehlende Einstellungen gelten beim Lesen als Sta
 
 Klingt für dich ein Versuch besser als der, den Whisper gewählt hat: `--neu <Name> --versuch 1`.
 
-`icon.swift` zeichnet das App-Icon.
+`icon.swift` zeichnet das App-Icon. `testflight.sh` baut das Archiv für TestFlight, siehe `../TESTFLIGHT.md`.

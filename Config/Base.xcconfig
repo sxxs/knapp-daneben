@@ -39,5 +39,7 @@ INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.games
+// No network and no cryptography of its own. Without this line App Store Connect asks after every upload.
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 
 #include? "Local.xcconfig"
