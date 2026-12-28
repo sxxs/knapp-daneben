@@ -114,7 +114,9 @@ Neue Felder dürfen dazukommen: Fehlende Einstellungen gelten beim Lesen als Sta
 
 Klingt für dich ein Versuch besser als der, den Whisper gewählt hat: `--neu <Name> --versuch 1`.
 
-`icon.swift` zeichnet das App-Icon. `testflight.sh` baut das Archiv für TestFlight, siehe `../TESTFLIGHT.md`.
+`icon.swift` schreibt das App-Icon als flache Ebenen für Icon Composer: `swift werkzeug/icon.swift App/AppIcon.icon`. Schatten, Glanz und Durchsicht rechnet das System, die Varianten für Dunkel und Getönt stehen in `icon.json`. Wer die Datei in Icon Composer ändert, muss das Skript nachziehen, sonst überschreibt es die Änderung. Für ältere iOS-Fassungen erzeugt Xcode die Bilder selbst. Das Bild für die Webseite, `docs/bilder/icon.png`, kommt aus `ictool` (liegt in Icon Composer).
+
+`testflight.sh` baut das Archiv für TestFlight, `testflight.mjs` lädt es hoch, siehe `../TESTFLIGHT.md`.
 
 Die Tischbilder der Webseite, mit dem Zeichner der Demo:
 

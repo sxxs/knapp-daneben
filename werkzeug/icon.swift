@@ -1,88 +1,79 @@
-// Draws the app icon, a die on a radar screen: swift werkzeug/icon.swift App/Assets.xcassets/AppIcon.appiconset/icon.png
-import CoreGraphics
+// Writes the app icon for Icon Composer, a die that just misses the target: swift werkzeug/icon.swift App/AppIcon.icon
+// The layers are flat and opaque on purpose. Shadow, highlight and translucency belong to the system (Liquid Glass),
+// so they are set in icon.json and never drawn.
 import Foundation
-import ImageIO
-import UniformTypeIdentifiers
 
-guard CommandLine.arguments.count == 2 else { print("swift icon.swift <file.png>"); exit(2) }
-let side = 1024.0
-let space = CGColorSpace(name: CGColorSpace.sRGB)!
-func color(_ hex: Int, _ alpha: Double = 1) -> CGColor {
-    CGColor(colorSpace: space, components: [16, 8, 0].map { CGFloat((hex >> $0) & 255) / 255 } + [alpha])!
+guard CommandLine.arguments.count == 2 else { print("swift icon.swift <AppIcon.icon>"); exit(2) }
+let bundle = URL(fileURLWithPath: CommandLine.arguments[1]), assets = bundle.appendingPathComponent("Assets")
+typealias Point = (x: Double, y: Double)
+
+let target: Point = (430, 430)
+let die: Point = (656, 656), side = 420.0, tilt = 14.0, pip = 43.0, gap = 118.0
+
+func svg(_ shapes: String) -> String {
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\" viewBox=\"0 0 1024 1024\">\n\(shapes)\n</svg>\n"
 }
-// No alpha channel: the App Store refuses icons with one
-let pen = CGContext(data: nil, width: Int(side), height: Int(side), bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-pen.translateBy(x: 0, y: side)
-pen.scaleBy(x: 1, y: -1)
-
-// The room, lit from the screen
-let centre = CGPoint(x: 512, y: 560)
-let room = CGGradient(colorsSpace: space, colors: [color(0x1b4a50), color(0x0d252b), color(0x070e11)] as CFArray, locations: [0, 0.55, 1])!
-pen.drawRadialGradient(room, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: 760, options: .drawsAfterEndLocation)
-
-// The sweep with its afterglow
-// pixel by pixel: the conic gradient of CoreGraphics leaves a moire pattern
-let pixels = pen.data!.assumingMemoryBound(to: UInt8.self)
-for y in 0..<Int(side) {
-    for x in 0..<Int(side) {
-        // 0 at the beam, growing against the clock
-        let behind = (-0.62 - atan2(Double(y) + 0.5 - centre.y, Double(x) + 0.5 - centre.x) + 4 * .pi).truncatingRemainder(dividingBy: 2 * .pi)
-        let alpha = 0.5 * pow(max(0, 1 - behind / 2.1), 2), i = y * pen.bytesPerRow + 4 * x
-        for (j, light) in [0x8f, 0xe3, 0xd0].enumerated() {
-            pixels[i + j] = UInt8((Double(pixels[i + j]) * (1 - alpha) + Double(light) * alpha).rounded())
-        }
+/// A filled ring: two circles in one path, so that nothing depends on strokes
+func ring(_ outer: Double, _ inner: Double) -> String {
+    func circle(_ r: Double) -> String {
+        "M\(target.x - r) \(target.y)a\(r) \(r) 0 1 0 \(2 * r) 0a\(r) \(r) 0 1 0 \(-2 * r) 0z"
     }
+    return "<path fill=\"#8fe3d0\" fill-rule=\"evenodd\" d=\"\(circle(outer))\(circle(inner))\"/>"
 }
-for (r, alpha) in [(300.0, 0.55), (440, 0.34), (590, 0.2)] {
-    pen.setStrokeColor(color(0x8fe3d0, alpha))
-    pen.setLineWidth(9)
-    pen.strokeEllipse(in: CGRect(x: centre.x - r, y: centre.y - r, width: 2 * r, height: 2 * r))
-}
+let turn = "transform=\"rotate(\(tilt) \(die.x) \(die.y))\""
+let body = "<rect \(turn) x=\"\(die.x - side / 2)\" y=\"\(die.y - side / 2)\" width=\"\(side)\" height=\"\(side)\" rx=\"104\" fill=\"#f4553f\"/>"
+let spots: [Point] = [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)]
+let pips = spots.map { "<circle cx=\"\(die.x + $0.x * gap)\" cy=\"\(die.y + $0.y * gap)\" r=\"\(pip)\"/>" }.joined()
 
-// The die: three faces of a cube seen from above, with rounded corners
-let edge = 236.0, across = edge * cos(Double.pi / 6), down = edge * 0.5
-let top = CGPoint(x: centre.x, y: centre.y - edge - 14)
-func corner(_ u: Double, _ v: Double, _ w: Double) -> CGPoint { // u to the right, v to the left, w down
-    CGPoint(x: top.x + (u - v) * across, y: top.y + (u + v) * down + w * edge)
-}
-func rounded(_ p: [CGPoint], _ r: Double) -> CGPath {
-    let path = CGMutablePath()
-    path.move(to: CGPoint(x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2))
-    for i in 1...p.count { path.addArc(tangent1End: p[i % p.count], tangent2End: p[(i + 1) % p.count], radius: r) }
-    path.closeSubpath()
-    return path
-}
-pen.saveGState()
-pen.setShadow(offset: CGSize(width: 0, height: -36), blur: 90, color: color(0x000000, 0.75))
-pen.addPath(rounded([corner(0, 0, 0), corner(1, 0, 0), corner(1, 0, 1), corner(1, 1, 1), corner(0, 1, 1), corner(0, 1, 0)], 46))
-pen.setFillColor(color(0x8f1712))
-pen.fillPath()
-pen.restoreGState()
-
-let faces: [(Int, (Double, Double) -> CGPoint, [(Double, Double)])] = [
-    (0xf4553f, { corner($0, $1, 0) }, [(0.5, 0.5)]),
-    (0xb3221b, { corner($0, 1, $1) }, [(0.26, 0.26), (0.74, 0.74)]),
-    (0xd93327, { corner(1, 1 - $0, $1) }, [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)]),
+let layers: [(name: String, shapes: String)] = [
+    ("1-ring", ring(330, 256)),
+    ("2-mitte", "<circle cx=\"\(target.x)\" cy=\"\(target.y)\" r=\"144\" fill=\"#8fe3d0\"/>"),
+    ("3-wuerfel", body),
+    ("4-augen", "<g \(turn) fill=\"#fffaf0\">\(pips)</g>"),
 ]
-for (paint, at, pips) in faces {
-    pen.addPath(rounded([at(0, 0), at(1, 0), at(1, 1), at(0, 1)], 30))
-    pen.setFillColor(color(paint))
-    pen.fillPath()
-    pen.setFillColor(color(0xf5f2e9))
-    for (u, v) in pips {
-        let ring = CGMutablePath()
-        for i in 0..<48 {
-            let a = Double(i) * .pi / 24, p = at(u + 0.105 * cos(a), v + 0.105 * sin(a))
-            if i == 0 { ring.move(to: p) } else { ring.addLine(to: p) }
-        }
-        ring.closeSubpath()
-        pen.addPath(ring)
-        pen.fillPath()
-    }
+
+func color(_ hex: Int, _ alpha: Double = 1) -> String {
+    let parts = [16, 8, 0].map { Double((hex >> $0) & 255) / 255 } + [alpha]
+    return "srgb:" + parts.map { String(format: "%.5f", $0) }.joined(separator: ",")
+}
+func gradient(_ top: Int, _ bottom: Int) -> [String: Any] {
+    ["linear-gradient": [color(top), color(bottom)],
+     "orientation": ["start": ["x": 0.5, "y": 0], "stop": ["x": 0.5, "y": 1]]]
+}
+/// "tinted" is what Icon Composer calls Mono. It also covers the clear icons
+func fills(_ normal: [String: Any], dark: [String: Any], mono: [String: Any]) -> [[String: Any]] {
+    [["value": normal], ["appearance": "dark", "value": dark], ["appearance": "tinted", "value": mono]]
+}
+func solid(_ hex: Int) -> [String: Any] { ["solid": color(hex)] }
+func layer(_ name: String, glass: Bool, _ fill: [[String: Any]]) -> [String: Any] {
+    ["name": name, "image-name": name + ".svg", "glass": glass, "fill-specializations": fill]
 }
 
-let url = URL(fileURLWithPath: CommandLine.arguments[1])
-let out = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
-CGImageDestinationAddImage(out, pen.makeImage()!, nil)
-exit(CGImageDestinationFinalize(out) ? 0 : 1)
+// Groups and layers are listed from front to back
+let icon: [String: Any] = [
+    "fill-specializations": fills(gradient(0x1f6a6c, 0x0d3338), dark: gradient(0x14363b, 0x081518), mono: solid(0x121212)),
+    "groups": [
+        ["name": "wuerfel",
+         "layers": [
+            layer("4-augen", glass: false, fills(solid(0xfffaf0), dark: solid(0xfff3e0), mono: solid(0x1c1c1c))),
+            layer("3-wuerfel", glass: true, fills(gradient(0xff6a50, 0xe03a2a), dark: gradient(0xf0553f, 0xbf2a1d), mono: solid(0xffffff))),
+         ],
+         "shadow": ["kind": "neutral", "opacity": 0.5],
+         "translucency": ["enabled": false, "value": 0.5]],
+        ["name": "ziel",
+         "layers": [
+            layer("2-mitte", glass: true, fills(solid(0x8fe3d0), dark: solid(0x5fb8a6), mono: solid(0x8c8c8c))),
+            layer("1-ring", glass: true, fills(solid(0x8fe3d0), dark: solid(0x5fb8a6), mono: solid(0x8c8c8c))),
+         ],
+         "shadow": ["kind": "neutral", "opacity": 0.3],
+         "translucency": ["enabled": true, "value": 0.3]],
+    ],
+    "supported-platforms": ["squares": "shared"],
+]
+
+try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
+for (name, shapes) in layers {
+    try svg(shapes).write(to: assets.appendingPathComponent(name + ".svg"), atomically: true, encoding: .utf8)
+}
+try JSONSerialization.data(withJSONObject: icon, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+    .write(to: bundle.appendingPathComponent("icon.json"))

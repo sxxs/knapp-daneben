@@ -21,8 +21,8 @@ Fehlt die Bundle-ID in der Auswahl, muss sie unter developer.apple.com > Certifi
 1. `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig` erhöhen, wenn diese Nummer schon einmal hochgeladen wurde. Apple nimmt jede nur einmal.
 2. Tests laufen lassen, einchecken.
 3. `werkzeug/testflight.sh` baut das Archiv und prüft es. Nichts verlässt dabei den Mac. Beim ersten Mal mit einer neuen Bundle-ID `--profil` anhängen: Dann darf Xcode sie bei Apple eintragen und das Profil zum Signieren holen.
-4. Hochladen mit dem Befehl, den das Skript am Ende nennt, oder in Xcode unter Window > Organizer > Distribute App > App Store Connect.
-5. Warten, bis App Store Connect den Bau verarbeitet hat, dann unter TestFlight einer Gruppe zuweisen und „Zu testen“ ausfüllen.
+4. Hochladen mit dem Befehl, den das Skript am Ende nennt. Es wartet, bis Apple den Bau verarbeitet hat, trägt „Zu testen“ von unten ein und gibt den Bau der internen Gruppe „Intern“, die es beim ersten Mal anlegt. Dafür braucht es einen Schlüssel für App Store Connect unter `~/.appstoreconnect`, siehe Kopf von `testflight.sh`. Ändert sich `MARKETING_VERSION`, muss auch die Überschrift „Zu testen (…)“ stimmen.
+5. Tester der Gruppe „Intern“ in App Store Connect hinzufügen, einmalig. Externe Gruppen und die Prüfung durch Apple gehen nur von Hand.
 
 Wer zum Team in App Store Connect gehört, testet intern: ohne Prüfung durch Apple. Alle anderen sind externe Tester, dafür prüft Apple den ersten Bau und braucht die Texte unten.
 
