@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knapp daneben – iPhone-Spiel mit echten Würfeln</title>
+<meta name="description" content="Du baust ein Muster aus dem Gedächtnis nach, das iPhone schaut zu und piept: je schneller, desto näher.">
+<meta name="theme-color" content="#070e11">
+<meta property="og:title" content="Knapp daneben">
+<meta property="og:description" content="iPhone-Spiel mit echten Würfeln. Je schneller es piept, desto näher liegt dein Teil.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sxxs.github.io/knapp-daneben/">
+<meta property="og:image" content="https://sxxs.github.io/knapp-daneben/bilder/vorher.jpg">
+<link rel="icon" href="bilder/icon.png">
+<link rel="apple-touch-icon" href="bilder/icon.png">
+<link rel="stylesheet" href="seite.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="spiel.js" defer></script>
+</head>
+<body>
+<main>
+
+<section class="start" id="spiel">
+  <div class="worte">
+    <h1>Knapp daneben</h1>
+    <p class="vor">Ein iPhone-Spiel mit echten Würfeln. Je schneller es piept, desto näher liegt dein Teil.</p>
+    <div class="probe">
+      <p id="urteil" role="status">Probier es hier mit Ton: Irgendwo im Feld ist der Platz für den roten Würfel. Schieb ihn hin und lass los.</p>
+      <p class="knoepfe">
+        <button type="button" class="knopf" id="hoeren">Wie weit daneben?</button>
+        <button type="button" class="knopf leise" id="neu">Neuer Platz</button>
+      </p>
+      <noscript><p>Zum Ausprobieren braucht die Seite JavaScript.</p></noscript>
+    </div>
+  </div>
+  <div class="scheibe" id="tisch">
+    <img src="bilder/feld.jpg" width="1500" height="1500" alt="Holztisch mit vier Hütchen in Gelb, Grün, Blau und Rot, die ein Feld abstecken" fetchpriority="high">
+    <svg viewBox="0 0 1000 1000" aria-hidden="true"><g id="ringe"></g><g id="wuerfel"></g></svg>
+    <button type="button" id="griff" aria-label="Roter Würfel. Mit den Pfeiltasten verschieben, mit der Eingabetaste prüfen."></button>
+  </div>
+</section>
+
+<section class="ablauf" aria-labelledby="ablauf">
+  <div class="feld rot">
+    <h2 id="ablauf">So geht’s</h2>
+    <img src="bilder/ecken.jpg" width="800" height="800" loading="lazy" alt="Vier Hütchen als Ecken auf dem Tisch">
+    <p>Zuerst steckst du mit vier Hütchen das Feld ab. Das iPhone lehnt an einem Glas und schaut zu.</p>
+  </div>
+  <div class="feld gelb">
+    <img src="bilder/muster.jpg" width="800" height="800" loading="lazy" alt="Zwei Würfel und ein Hütchen als Muster im Feld">
+    <p>Dann legst du ein Muster. Die App merkt es sich, und du räumst ab.</p>
+  </div>
+  <div class="feld gruen">
+    <img src="bilder/nachgebaut.jpg" width="800" height="800" loading="lazy" alt="Dieselben Teile, aus dem Gedächtnis nachgebaut und teils am falschen Platz">
+    <p>Der Nächste baut es aus dem Kopf nach. Hand weg, und die App prüft.</p>
+  </div>
+  <div class="feld blau">
+    <div class="bild">
+      <img src="bilder/nachgebaut.jpg" width="800" height="800" loading="lazy" alt="Ringe zeigen, welches Teil sitzt und welches nicht">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true" id="urteilsringe"></svg>
+    </div>
+    <p>Jedes Teil bekommt seinen Ton. Ein langer heißt: sitzt. Alles andere ist knapp daneben.</p>
+  </div>
+</section>
+
+<section class="dieb" aria-labelledby="dieb">
+  <div class="kopf">
+    <h2 id="dieb">Finger weg!</h2>
+    <p>Das zweite Spiel, für zwei bis vier. Alle prägen sich das Feld ein und machen die Augen zu. Der Dieb verschiebt genau ein Teil. Wer es findet, schiebt es zurück. Wer das falsche anfasst, schenkt dem Dieb einen Punkt.</p>
+  </div>
+  <figure><img src="bilder/vorher.jpg" width="1000" height="1000" loading="lazy" alt="Fünf Teile im Feld: roter, gelber und weißer Würfel, blaues und grünes Hütchen"><figcaption>Vorher</figcaption></figure>
+  <figure><img src="bilder/nachher.jpg" width="1000" height="1000" loading="lazy" alt="Dieselben fünf Teile, eines davon steht woanders"><figcaption>Nachher</figcaption></figure>
+  <details><summary class="knopf">Welches war’s?</summary><p>Das blaue Hütchen. Es stand weiter hinten, jetzt steht es fast beim gelben Würfel.</p></details>
+</section>
+
+<section class="stimme" aria-labelledby="stimme">
+  <h2 id="stimme">Die Stimme red’t Boarisch</h2>
+  <p>Beim Spielen schaut niemand aufs iPhone. Deshalb sagt die App an, was dran ist, auf Bairisch. Die Stimme ist künstlich und erfunden, sie gehört niemandem.</p>
+  <ul>
+    <li><button type="button" data-ton="stimme/noch-alles.m4a"><span lang="bar">Und, woaßt no ois?</span><small>Weißt du noch alles?</small></button></li>
+    <li><button type="button" data-ton="stimme/wegschauen.m4a"><span lang="bar">Spieler zwoa: jetz wegschaun!</span><small>Spieler 2 muss jetzt wegschauen.</small></button></li>
+    <li><button type="button" data-ton="stimme/herschauen.m4a"><span lang="bar">Konnst wieda herschaung.</span><small>Du kannst wieder herschauen.</small></button></li>
+    <li><button type="button" data-ton="stimme/richtig.m4a"><span lang="bar">Doh schau her! Ois richtig!</span><small>Alles richtig!</small></button></li>
+  </ul>
+</section>
+
+<section class="app" aria-labelledby="app">
+  <div class="kopf">
+    <h2 id="app">Auf dem iPhone</h2>
+    <p>Auf dem Bildschirm steht alles auf Hochdeutsch: was dran ist und wie viele Zentimeter fehlen. Das Muster zeigt er beim Nachbauen nicht.</p>
+  </div>
+  <div class="schirme">
+    <img src="bilder/app-start.jpg" width="806" height="1750" loading="lazy" alt="Startseite der App mit den Spielen Nachbauen und Finger weg! und der Wahl von einem bis vier Spielern">
+    <img src="bilder/app-daneben.jpg" width="806" height="1750" loading="lazy" alt="Die App beim Nachbauen: Rot 0,8 cm Treffer, blau 9,6 cm, gelb 5,9 cm">
+    <img src="bilder/app-gewonnen.jpg" width="806" height="1750" loading="lazy" alt="Alles richtig! Bunte Würfel fliegen über das Feld">
+  </div>
+</section>
+
+<section class="fragen" aria-labelledby="fragen">
+  <h2 id="fragen">Gut zu wissen</h2>
+  <div>
+    <details open><summary>Was brauche ich?</summary><p>Ein iPhone mit iOS 17 oder neuer, vier Hütchen oder Würfel als Ecken, ein paar Teile zum Legen und ein Glas zum Anlehnen. Am besten sind die Ecken rot, gelb, grün und blau, dann kennt die App die Farben gleich.</p></details>
+    <details><summary>Welche Farben gehen?</summary><p>Eine bis vier bunte Farben, dazu Weiß und Schwarz. Weiße Teile sieht die App nur auf dem bloßen Tisch, nicht auf Papier. Lila kennt sie nicht.</p></details>
+    <details><summary>Kann ich allein spielen?</summary><p>Ja, das Nachbauen geht auch allein, dann ohne Punkte. „Finger weg!“ braucht mindestens zwei.</p></details>
+    <details><summary>Was passiert mit den Kamerabildern?</summary><p>Sie bleiben auf dem iPhone. Die App hat keinen Zugang zum Netz, keine Werbung und keine Anmeldung. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p></details>
+    <details><summary>Wo bekomme ich die App?</summary><p>Noch nicht im App Store. Zuerst wird sie über TestFlight ausprobiert.</p></details>
+  </div>
+</section>
+
+</main>
+<footer>
+  <p class="gross" aria-hidden="true">Knapp daneben</p>
+  <p>Alle Bilder vom Tisch sind berechnet, mit demselben Programm, das die Demo in der App zeichnet.</p>
+  <p><a href="datenschutz.html">Datenschutz</a></p>
+</footer>
+</body>
+</html>
