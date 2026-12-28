@@ -5,7 +5,7 @@ import RadarTypes
 
 /// How many checks do simple players need until the copy is right? They hear imprecisely and put things down imprecisely.
 /// All numbers about people here are guesses, so only the order of the results means something, not their size.
-/// WUERFELRADAR_RUNDEN=2000 swift test --filter SearchTests gives the table with less noise.
+/// KNAPP_RUNDEN=2000 swift test --filter SearchTests gives the table with less noise.
 final class SearchTests: XCTestCase {
     /// How a check sounds
     enum Coding: String, CaseIterable {
@@ -166,7 +166,7 @@ final class SearchTests: XCTestCase {
     }
 
     func testMoreHelpNeedsFewerChecks() {
-        let rounds = Int(ProcessInfo.processInfo.environment["WUERFELRADAR_RUNDEN"] ?? "") ?? 150
+        let rounds = Int(ProcessInfo.processInfo.environment["KNAPP_RUNDEN"] ?? "") ?? 150
         for player in Player.allCases {
             for pieces in 2...4 {
                 var checks: [Coding: Double] = [:], sound: [Coding: Double] = [:]

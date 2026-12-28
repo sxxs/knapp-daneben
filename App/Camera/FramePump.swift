@@ -17,8 +17,8 @@ final class FramePump: NSObject, ARSessionDelegate, @unchecked Sendable {
     private static let pace = 0.05
     private static let patience = 12.0
 
-    let queue = DispatchQueue(label: "wuerfelradar.arkit", qos: .userInteractive)
-    private let work = DispatchQueue(label: "wuerfelradar.work", qos: .userInitiated)
+    let queue = DispatchQueue(label: "knappdaneben.arkit", qos: .userInteractive)
+    private let work = DispatchQueue(label: "knappdaneben.work", qos: .userInitiated)
     private let lock = NSLock()
 
     // guarded by the lock

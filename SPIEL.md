@@ -1,6 +1,6 @@
 # Knapp daneben: Spielregeln und Entscheidungen
 
-Stand: Version 0.8.0. Der frühere Name war Würfelradar. Ordner, Xcode-Projekt, Bundle-ID und Speicherschlüssel behalten ihn, sonst wäre die neue Fassung auf dem iPhone eine zweite App ohne die alten Einstellungen.
+Stand: Version 0.8.1. Der frühere Name war Würfelradar. Seit 0.8.1 heißen auch Xcode-Projekt, Bundle-ID und Speicherschlüssel nach „Knapp daneben“, denn nach dem ersten Hochladen zu Apple ließe sich die Bundle-ID nicht mehr ändern. Auf einem iPhone mit einer älteren Fassung ist die neue deshalb eine zweite App, ohne die alten Einstellungen und Protokolle.
 
 ## Gebaut
 

@@ -11,7 +11,7 @@ App Store Connect > Apps > „+“ > Neue App. Der Eintrag muss da sein, bevor d
 | Plattform | iOS |
 | Name | Knapp daneben. Ist er vergeben: „Knapp daneben – Würfelspiel“ |
 | Primäre Sprache | Deutsch |
-| Bundle-ID | `io.github.sxxs.wuerfelradar`. Nach dem ersten Hochladen lässt sie sich nicht mehr ändern |
+| Bundle-ID | `io.github.sxxs.knapp-daneben`. Nach dem ersten Hochladen lässt sie sich nicht mehr ändern |
 | SKU | `knapp-daneben`. Sieht niemand, lässt sich nicht ändern |
 
 Fehlt die Bundle-ID in der Auswahl, muss sie unter developer.apple.com > Certificates, Identifiers & Profiles > Identifiers erst eingetragen werden, ohne zusätzliche Fähigkeiten. Der Name unter dem Icon bleibt „Knapp daneben“, auch wenn der Name im Store anders heißt.
@@ -20,7 +20,7 @@ Fehlt die Bundle-ID in der Auswahl, muss sie unter developer.apple.com > Certifi
 
 1. `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig` erhöhen, wenn diese Nummer schon einmal hochgeladen wurde. Apple nimmt jede nur einmal.
 2. Tests laufen lassen, einchecken.
-3. `werkzeug/testflight.sh` baut das Archiv und prüft es. Nichts verlässt dabei den Mac.
+3. `werkzeug/testflight.sh` baut das Archiv und prüft es. Nichts verlässt dabei den Mac. Beim ersten Mal mit einer neuen Bundle-ID `--profil` anhängen: Dann darf Xcode sie bei Apple eintragen und das Profil zum Signieren holen.
 4. Hochladen mit dem Befehl, den das Skript am Ende nennt, oder in Xcode unter Window > Organizer > Distribute App > App Store Connect.
 5. Warten, bis App Store Connect den Bau verarbeitet hat, dann unter TestFlight einer Gruppe zuweisen und „Zu testen“ ausfüllen.
 
@@ -37,7 +37,7 @@ Wer zum Team in App Store Connect gehört, testet intern: ohne Prüfung durch Ap
 >
 > Die App hat keinen Zugang zum Netz. Kamerabilder bleiben auf deinem iPhone, bis du sie selbst teilst.
 
-## Zu testen (0.8.0)
+## Zu testen (0.8.1)
 
 > Spielt ein paar Runden und achtet auf Folgendes:
 >
@@ -61,8 +61,18 @@ Nur für externe Tester nötig. Eine Anmeldung gibt es nicht, „Sign-in require
 >
 > Microphone and speech recognition are optional and off by default ("Sprachbefehle" in "Einstellungen"). Recognition runs on the device only. The app has no account, no network access, no ads and no purchases. The voice is synthetic.
 
+## Adressen
+
+Die Seite liegt in `docs/`, veröffentlicht unter `https://sxxs.github.io/knapp-daneben/`.
+
+| Feld | Adresse |
+|---|---|
+| Datenschutzerklärung (Privacy Policy URL) | `https://sxxs.github.io/knapp-daneben/datenschutz.html` |
+| Marketing-URL | `https://sxxs.github.io/knapp-daneben/` |
+| Support-URL, erst für den App Store | dieselbe, sobald dort steht, wie man dich erreicht |
+
 ## Datenschutz und Export
 
 - Datenschutzangaben: „Daten werden nicht erfasst“. Dasselbe steht in `App/PrivacyInfo.xcprivacy`. Protokolle verlassen das iPhone nur, wenn jemand sie teilt. TestFlight selbst schickt Abstürze und Rückmeldungen an den Entwickler, das ist Sache von Apple.
 - Verschlüsselung: keine. `ITSAppUsesNonExemptEncryption = NO` steht in `Config/Base.xcconfig`, darum fragt App Store Connect nicht nach.
-- Für den App Store fehlen noch Datenschutzerklärung mit Adresse im Netz, Bildschirmfotos, Altersfreigabe und eine Support-Adresse. TestFlight braucht das nicht für interne Tester.
+- Für den App Store fehlen noch Bildschirmfotos, Altersfreigabe, ein Verantwortlicher in der Datenschutzerklärung und ein Kontakt für Support. TestFlight braucht das nicht für interne Tester.

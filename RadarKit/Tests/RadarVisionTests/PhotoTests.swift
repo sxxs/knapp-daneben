@@ -8,11 +8,11 @@ import CoreGraphics
 import ImageIO
 
 /// A real photograph of four dice on a wooden table, taken upright with the main camera. It is private and stays out of
-/// the repository: the path comes from WUERFELRADAR_FOTO, without it the test is skipped.
+/// the repository: the path comes from KNAPP_FOTO, without it the test is skipped.
 final class PhotoTests: XCTestCase {
     /// As ARKit would deliver it: the picture of the sensor, whatever the file says about its orientation
     private func load() throws -> PixelImage {
-        guard let path = ProcessInfo.processInfo.environment["WUERFELRADAR_FOTO"] else { throw XCTSkip("WUERFELRADAR_FOTO is not set") }
+        guard let path = ProcessInfo.processInfo.environment["KNAPP_FOTO"] else { throw XCTSkip("KNAPP_FOTO is not set") }
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil), "cannot be read")
         let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
         var out = PixelImage(width: 960, height: 720, pixels: [UInt8](repeating: 255, count: 960 * 720 * 4))

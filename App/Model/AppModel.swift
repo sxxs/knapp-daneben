@@ -702,7 +702,7 @@ final class AppModel {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd-HH-mm-ss"
-        let url = ShareFolder.url.appendingPathComponent("wuerfelradar-\(f.string(from: Date())).jpg")
+        let url = ShareFolder.url.appendingPathComponent("knapp-daneben-\(f.string(from: Date())).jpg")
         do {
             try ShareFolder.anew()
             try data.write(to: url)

@@ -4,10 +4,10 @@
 #   werkzeug/protokolle-holen.sh <Zielordner> [Gerätename oder UDID]
 #
 # Needs Xcode and an app that was signed for development: iOS lets nobody else read the data of an app.
-# With a bundle identifier of your own: WUERFELRADAR_ID=... werkzeug/protokolle-holen.sh ...
+# With a bundle identifier of your own: KNAPP_ID=... werkzeug/protokolle-holen.sh ...
 set -eu -o pipefail
 
-id=${WUERFELRADAR_ID:-io.github.sxxs.wuerfelradar}
+id=${KNAPP_ID:-io.github.sxxs.knapp-daneben}
 sterben() { print -u2 -- "$1"; exit 1 }
 
 [[ $# -ge 1 && $# -le 2 && $1 != -* ]] || sterben "So geht es: $0 <Zielordner> [Gerätename oder UDID]"

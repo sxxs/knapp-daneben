@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct WuerfelradarApp: App {
+struct KnappDanebenApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

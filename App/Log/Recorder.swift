@@ -25,9 +25,9 @@ final class Recorder: @unchecked Sendable {
     /// Far more than hours of playing need
     private static let longestCourse = 20_000_000
 
-    private let queue = DispatchQueue(label: "wuerfelradar.log", qos: .utility)
+    private let queue = DispatchQueue(label: "knappdaneben.log", qos: .utility)
     // May wait for `queue`, never the other way round
-    private let pictures = DispatchQueue(label: "wuerfelradar.moments", qos: .utility)
+    private let pictures = DispatchQueue(label: "knappdaneben.moments", qos: .utility)
 
     private let lock = NSLock()
     private var waiting = 0, watching = false
@@ -56,7 +56,7 @@ final class Recorder: @unchecked Sendable {
         #if targetEnvironment(macCatalyst)
         // On the Mac this folder belongs to all apps. "-protokolle <folder>" after the program puts the sessions elsewhere.
         root = UserDefaults.standard.string(forKey: "protokolle").map { URL(fileURLWithPath: $0) }
-            ?? root.appendingPathComponent(Bundle.main.bundleIdentifier ?? "wuerfelradar", isDirectory: true)
+            ?? root.appendingPathComponent(Bundle.main.bundleIdentifier ?? "knappdaneben", isDirectory: true)
         #endif
         root.appendPathComponent("Protokolle", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -73,7 +73,7 @@ final class Recorder: @unchecked Sendable {
 
     // MARK: Settings
 
-    static let keepsPicturesKey = "wuerfelradar.keepsPictures"
+    static let keepsPicturesKey = "knappdaneben.keepsPictures"
     static var keepsPicturesByDefault: Bool {
         #if DEBUG
         true
@@ -348,7 +348,7 @@ final class Recorder: @unchecked Sendable {
     private func zip(_ folders: [SessionFolder]) -> URL? {
         guard let first = folders.first else { return nil }
         let files = FileManager.default, place = ShareFolder.url
-        let name = "wuerfelradar-\(folders.count == 1 ? first.id : "\(folders.count)-protokolle")"
+        let name = "knapp-daneben-\(folders.count == 1 ? first.id : "\(folders.count)-protokolle")"
         let staging = place.appendingPathComponent(name, isDirectory: true), target = place.appendingPathComponent("\(name).zip")
         do {
             try ShareFolder.anew()
@@ -462,7 +462,7 @@ final class Recorder: @unchecked Sendable {
     // MARK: Console
 
     private static let loggers = Dictionary(uniqueKeysWithValues: Entry.Kind.allCases.map {
-        ($0, Logger(subsystem: "io.github.sxxs.wuerfelradar", category: $0.rawValue))
+        ($0, Logger(subsystem: "io.github.sxxs.knapp-daneben", category: $0.rawValue))
     })
 
     /// What the app writes by itself holds nothing personal, so it may be read in the console. What the player has typed

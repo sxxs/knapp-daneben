@@ -17,13 +17,13 @@ Gebaut mit Xcode 27.3 und iOS SDK 27.3. Im Wurzelordner, mit einem Ordner außer
 ```sh
 swift test --package-path RadarKit --scratch-path $OUT/swift
 
-xcodebuild -project Wuerfelradar.xcodeproj -scheme Wuerfelradar \
+xcodebuild -project KnappDaneben.xcodeproj -scheme KnappDaneben \
   -destination 'generic/platform=iOS' -derivedDataPath $OUT/ios CODE_SIGNING_ALLOWED=NO build
 
 # Demo auf dem Mac, ohne Kamera: spielt eine Runde, legt Bilder ab und schreibt ein Protokoll
-xcodebuild -project Wuerfelradar.xcodeproj -scheme Wuerfelradar \
+xcodebuild -project KnappDaneben.xcodeproj -scheme KnappDaneben \
   -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath $OUT/mac CODE_SIGN_IDENTITY=- build
-$OUT/mac/Build/Products/Debug-maccatalyst/Wuerfelradar.app/Contents/MacOS/Wuerfelradar \
+$OUT/mac/Build/Products/Debug-maccatalyst/KnappDaneben.app/Contents/MacOS/KnappDaneben \
   -demo -snapshots $OUT/bilder -protokolle $OUT/prot -window 402x874        # Hütchen auf Holz
 # dasselbe mit einem Blatt Papier: zusätzlich -papier
 
@@ -38,7 +38,7 @@ Die Demo endet mit Code 0 nur, wenn die Runde gewonnen ist und alle Proben unter
 1. `Config/Local.xcconfig.example` nach `Config/Local.xcconfig` kopieren und die eigene Team-ID eintragen. Git ignoriert die Kopie. Das Team nicht in Xcode unter „Signing & Capabilities“ wählen: Dann schreibt Xcode es in die Projektdatei.
 2. Weist Apple die Bundle-ID ab, was bei kostenlosen Konten vorkommen kann, in derselben Datei eine eigene eintragen.
 3. iPhone verbinden, dem Mac vertrauen und unter Einstellungen > Datenschutz & Sicherheit den Entwicklermodus einschalten.
-4. `Wuerfelradar.xcodeproj` öffnen, Schema „Wuerfelradar“ und das iPhone wählen, starten. Meldet das iPhone einen nicht vertrauenswürdigen Entwickler: Einstellungen > Allgemein > VPN & Geräteverwaltung.
+4. `KnappDaneben.xcodeproj` öffnen, Schema „KnappDaneben“ und das iPhone wählen, starten. Meldet das iPhone einen nicht vertrauenswürdigen Entwickler: Einstellungen > Allgemein > VPN & Geräteverwaltung.
 5. Vor jedem Commit: `git diff` auf `DEVELOPMENT_TEAM` prüfen.
 
 ## TestFlight
@@ -46,6 +46,7 @@ Die Demo endet mit Code 0 nur, wenn die Runde gewonnen ist und alle Proben unter
 Ablauf und Texte stehen in `TESTFLIGHT.md`. `werkzeug/testflight.sh` baut und prüft das Archiv, hochgeladen wird erst mit `--hochladen`.
 
 - Auf das iPhone kam bisher immer der Debug-Bau. Die Fassung aus TestFlight ist die erste im Release-Bau: mit Optimierung übersetzt, „Bilder mitschreiben“ von selbst aus. Zahlen zu Tempo und Wärme gelten nur für den Bau, in dem sie gemessen sind.
+- Seit 0.8.1 ist die Bundle-ID `io.github.sxxs.knapp-daneben`. Fassungen bis 0.8.0 (`io.github.sxxs.wuerfelradar`) bleiben daneben stehen und heißen auf dem iPhone genauso. Ihre Protokolle holt `KNAPP_ID=io.github.sxxs.wuerfelradar werkzeug/protokolle-holen.sh`.
 - Sie ersetzt die Fassung aus Xcode und umgekehrt, Einstellungen und Protokolle bleiben. `protokolle-holen.sh` geht nur mit der Fassung aus Xcode.
 
 ## Geklärte Annahmen
@@ -63,7 +64,7 @@ Nicht brauchbar war `VNDetectDocumentSegmentationRequest`: Es versagt bei gedreh
 
 ## Was geprüft ist
 
-- `swift test` in `RadarKit`: 236 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `WUERFELRADAR_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
+- `swift test` in `RadarKit`: 236 Tests, darunter fünfzehn ganze Abläufe, die meisten auf Papier, zwei auf Holz: eine Runde zwischen Hütchen und alle Hütchen zugleich verschoben. Spiegelung, umgefallenes Hütchen, stilles Nachführen und vergessenes Teil prüft im Zusammenspiel nur die Demo. Zwei Tests brauchen ein echtes Foto und werden ohne `KNAPP_FOTO` übersprungen, mit Foto bestehen sie. In `werkzeug/nachspiel`: 12 Tests
 - Positionsfehler über 60 Aufbauten mit je drei Teilen: Median 0,18 cm, höchstens 0,88 cm bei Eckfehlern bis 3 px. Mit nachgezogenen Kanten 0,15 und 0,40 cm. Die Web-Fassung lag bei etwa 0,2 und 1,1 cm
 - Dunkles, lackiertes Holz (zwei Nussbaumtöne und Kirsche, je bei Tag, abends und bei tiefer Sonne, berechnet): Ecken und Teile höchstens 0,3 cm daneben. Vorher waren es bis zu 6 cm an den Ecken, weil das Spiegelbild vor dem Fuß mitzählte
 - Grenzen in den berechneten Bildern: Blassgelb auf hellem Holz und überbelichtetes Blassgelb am Abend übersieht die App oft (15 von 72 auf Teak). Ein Würfel, der auf der Blicklinie bis etwa 2,5 cm vor einem gleichfarbigen Hütchen oder Würfel an der Ecke liegt, gilt manchmal als dieses

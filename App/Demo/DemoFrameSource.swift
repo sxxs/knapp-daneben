@@ -178,7 +178,7 @@ private final class DemoPump: @unchecked Sendable {
         var camera: CameraPose
     }
 
-    private let queue = DispatchQueue(label: "wuerfelradar.demo", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "knappdaneben.demo", qos: .userInitiated)
     private let lock = NSLock()
     private var _receiver: (@Sendable (CameraFrame) -> Void)?
     private var _scene: Scene?

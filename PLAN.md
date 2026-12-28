@@ -68,8 +68,9 @@ Nicht dabei: Einspruch, Schwierigkeitsstufen, weitere Spielmodi, gedruckte Marke
   - `Model`: `RadarWorker` rechnet auf eigener Warteschlange, `AppModel` gibt das Ergebnis an die Ansichten. `CornerDesk` ist der Schritt mit den Ecken, `Preferences` hält, was der Spieler eingestellt hat
   - `Log`: `Witness` beobachtet das Spiel, `Recorder` schreibt auf eigenen Warteschlangen
   - `Views`, `Sound`, `Demo`
-- `Wuerfelradar.xcodeproj`: von Hand geschrieben. Der Ordner `App/` ist synchronisiert, neue Dateien darin gehören von selbst zur App. Alle Einstellungen stehen in `Config/Base.xcconfig`.
-- `werkzeug/`: Protokolle holen (`protokolle-holen.sh`) und nachrechnen (`nachspiel/`), Anleitung in `LIESMICH.md`. `icon.swift` zeichnet das App-Icon. `testflight.sh` archiviert, prüft und lädt auf Zuruf hoch, die Texte dafür stehen in `TESTFLIGHT.md`
+- `KnappDaneben.xcodeproj`: von Hand geschrieben. Der Ordner `App/` ist synchronisiert, neue Dateien darin gehören von selbst zur App. Alle Einstellungen stehen in `Config/Base.xcconfig`.
+- `werkzeug/`: Protokolle holen (`protokolle-holen.sh`) und nachrechnen (`nachspiel/`), Anleitung in `LIESMICH.md`. `icon.swift` zeichnet das App-Icon. `testflight.sh` archiviert, prüft und lädt auf Zuruf hoch, die Texte dafür stehen in `TESTFLIGHT.md`. `seite/` rechnet die Tischbilder für die Webseite
+- `docs/`: die Webseite, ohne Bauschritt und ohne fremde Dateien. Der Würfel auf der Startseite klingt wie die App: `spiel.js` wiederholt Formeln und Zahlen aus `Sounds.swift`, `Synthesis.swift` und `Settings`. Ändert sich dort etwas, hier nachziehen
 
 ## Lage des Felds
 

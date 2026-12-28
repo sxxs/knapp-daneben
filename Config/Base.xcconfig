@@ -1,10 +1,10 @@
 // All build settings of the app. Nothing in here may identify a person or a team: the repository is public.
 // The team for signing lives in Local.xcconfig, which git ignores (see Local.xcconfig.example).
 
-PRODUCT_NAME = Wuerfelradar
-PRODUCT_BUNDLE_IDENTIFIER = io.github.sxxs.wuerfelradar
-MARKETING_VERSION = 0.8.0
-CURRENT_PROJECT_VERSION = 8
+PRODUCT_NAME = KnappDaneben
+PRODUCT_BUNDLE_IDENTIFIER = io.github.sxxs.knapp-daneben
+MARKETING_VERSION = 0.8.1
+CURRENT_PROJECT_VERSION = 9
 
 SDKROOT = iphoneos
 IPHONEOS_DEPLOYMENT_TARGET = 17.0

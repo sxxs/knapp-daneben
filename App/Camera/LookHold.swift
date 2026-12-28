@@ -8,7 +8,7 @@ import RadarLog
 final class LookHold: @unchecked Sendable {
     private let device: AVCaptureDevice?
     // Locking a device may block
-    private let queue = DispatchQueue(label: "wuerfelradar.look", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "knappdaneben.look", qos: .userInitiated)
     private let lock = NSLock()
     private var trouble: String?
     private var seen: CameraLook?, seenAt = -Double.infinity

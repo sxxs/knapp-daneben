@@ -11,11 +11,11 @@ werkzeug/protokolle-holen.sh ~/Desktop/protokolle          # einziges gekoppelte
 werkzeug/protokolle-holen.sh ~/Desktop/protokolle <UDID>   # wenn es mehrere sind
 ```
 
-Das geht per Kabel oder WLAN, wenn Xcode die App installiert hat. An die Fassung aus TestFlight kommt das Skript nicht heran, dort hilft nur das Teilen in der App. Mit eigener Bundle-ID `WUERFELRADAR_ID=…` davorsetzen. Sonst teilt der Besitzer die Protokolle aus der App als Zip.
+Das geht per Kabel oder WLAN, wenn Xcode die App installiert hat. An die Fassung aus TestFlight kommt das Skript nicht heran, dort hilft nur das Teilen in der App. Mit eigener Bundle-ID `KNAPP_ID=…` davorsetzen. Sonst teilt der Besitzer die Protokolle aus der App als Zip.
 
 Probieren ohne iPhone: Die Demo auf dem Mac schreibt mit `-protokolle <Ordner>` genauso (siehe `../HANDOFF.md`).
 
-Mitlesen, während das iPhone am Mac hängt: Konsole öffnen, nach Subsystem `io.github.sxxs.wuerfelradar` filtern. Zeilen der Art `performance` stehen dort nur mit „Debug-Meldungen einbeziehen“. Was jemand bei „Problem melden“ tippt, steht nur in der Sitzung, nicht in der Konsole.
+Mitlesen, während das iPhone am Mac hängt: Konsole öffnen, nach Subsystem `io.github.sxxs.knapp-daneben` filtern. Zeilen der Art `performance` stehen dort nur mit „Debug-Meldungen einbeziehen“. Was jemand bei „Problem melden“ tippt, steht nur in der Sitzung, nicht in der Konsole.
 
 ## Nachrechnen
 
@@ -115,3 +115,11 @@ Neue Felder dürfen dazukommen: Fehlende Einstellungen gelten beim Lesen als Sta
 Klingt für dich ein Versuch besser als der, den Whisper gewählt hat: `--neu <Name> --versuch 1`.
 
 `icon.swift` zeichnet das App-Icon. `testflight.sh` baut das Archiv für TestFlight, siehe `../TESTFLIGHT.md`.
+
+Die Tischbilder der Webseite, mit dem Zeichner der Demo:
+
+```sh
+swift run -c release --package-path werkzeug/seite --scratch-path $OUT/seite tischbilder docs/bilder
+```
+
+Die Bilder `app-*.jpg` sind Bilder der Demo (`00-start`, `12-daneben`, `14-gewonnen`, Fenster 402x874), als JPEG gesichert.

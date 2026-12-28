@@ -61,7 +61,7 @@ final class CameraPreview: UIView {
 
     /// The part behind the main thread
     private final class Screen: @unchecked Sendable {
-        private let queue = DispatchQueue(label: "wuerfelradar.preview", qos: .userInteractive)
+        private let queue = DispatchQueue(label: "knappdaneben.preview", qos: .userInteractive)
         private let lock = NSLock()
         private var busy = false, shown = 0, current: Layout?
         // set once before the first picture

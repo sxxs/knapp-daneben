@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AD0000000000000000000060"
-               BuildableName = "Wuerfelradar.app"
-               BlueprintName = "Wuerfelradar"
-               ReferencedContainer = "container:Wuerfelradar.xcodeproj">
+               BuildableName = "KnappDaneben.app"
+               BlueprintName = "KnappDaneben"
+               ReferencedContainer = "container:KnappDaneben.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AD0000000000000000000060"
-            BuildableName = "Wuerfelradar.app"
-            BlueprintName = "Wuerfelradar"
-            ReferencedContainer = "container:Wuerfelradar.xcodeproj">
+            BuildableName = "KnappDaneben.app"
+            BlueprintName = "KnappDaneben"
+            ReferencedContainer = "container:KnappDaneben.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -68,9 +68,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AD0000000000000000000060"
-            BuildableName = "Wuerfelradar.app"
-            BlueprintName = "Wuerfelradar"
-            ReferencedContainer = "container:Wuerfelradar.xcodeproj">
+            BuildableName = "KnappDaneben.app"
+            BlueprintName = "KnappDaneben"
+            ReferencedContainer = "container:KnappDaneben.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

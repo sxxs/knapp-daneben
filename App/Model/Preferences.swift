@@ -127,7 +127,7 @@ final class Preferences {
         knowsHow = store.bool(forKey: Self.key("knowsHow"))
     }
 
-    static func key(_ name: String) -> String { "wuerfelradar.\(name)" }
+    static func key(_ name: String) -> String { "knappdaneben.\(name)" }
 
     private func keep<T: Equatable>(_ value: T, _ name: String, _ old: T, _ change: Change?, _ note: String? = nil) {
         guard value != old else { return }

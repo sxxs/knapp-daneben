@@ -41,7 +41,7 @@ struct RadarSnapshot: Sendable {
 /// Runs the game on a queue of its own. Pictures are processed on the thread of the camera while it waits:
 /// a slow picture makes the camera drop the next ones, so that nothing ever queues up.
 final class RadarWorker: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "wuerfelradar.game", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "knappdaneben.game", qos: .userInitiated)
     private let deliver: @Sendable (RadarSnapshot, [Effect]) -> Void
 
     // only on the queue

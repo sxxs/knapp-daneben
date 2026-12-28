@@ -7,4 +7,6 @@ iPhone-Spiel mit echten Würfeln und Spielfiguren auf dem Tisch. Das iPhone scha
 
 Kein Netz, kein Tracking, Kamerabilder bleiben auf dem Gerät. iOS 17 oder neuer.
 
+Webseite: `docs/`, gedacht für https://sxxs.github.io/knapp-daneben/
+
 `SPIEL.md` Regeln und nächste Schritte, `PLAN.md` Aufbau der App, `HANDOFF.md` Bauen, Signieren und Prüfliste, `WEBPLAN.md` der ursprüngliche Plan der Web-Fassung.

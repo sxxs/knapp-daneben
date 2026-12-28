@@ -2,4 +2,4 @@
 // You find the ID in Xcode under Settings > Accounts, or in the membership details at developer.apple.com.
 DEVELOPMENT_TEAM = XXXXXXXXXX
 // A free account may have to use a bundle identifier of its own:
-// PRODUCT_BUNDLE_IDENTIFIER = com.example.wuerfelradar
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.knapp-daneben

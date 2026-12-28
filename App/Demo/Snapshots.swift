@@ -18,7 +18,7 @@ enum Snapshots {
 
     /// Settings as after the installation, and none of the tour gets into the real ones
     static func store() -> UserDefaults {
-        let name = "wuerfelradar.snapshots", store = UserDefaults(suiteName: name) ?? .standard
+        let name = "knappdaneben.snapshots", store = UserDefaults(suiteName: name) ?? .standard
         store.removePersistentDomain(forName: name)
         return store
     }
